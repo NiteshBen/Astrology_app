@@ -38,11 +38,11 @@ export default defineConfig({
   }))),
   webServer: liveUrl ? undefined : [
     {
-      command: 'npm run dev -- --host 127.0.0.1 --port 4317 --strictPort',
+      command: 'npm run dev -- --host 127.0.0.1 --port 4317 --strictPort --bypass-lock',
       url: environments[0].baseURL,
     },
     {
-      command: 'npm run build && npm run preview -- --host 127.0.0.1 --port 4318 --strictPort --base /Astrology_app/',
+      command: 'npm run build && npm run preview -- --host 127.0.0.1 --port 4318 --strictPort --bypass-lock --base /Astrology_app/',
       url: environments[1].baseURL,
     },
   ],
