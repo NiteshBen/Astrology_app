@@ -12,6 +12,8 @@ test('Google sign-in persists across navigation and sign-out clears the session'
   await signIn.click()
   const popup = await popupPromise
   await expect(popup).toHaveURL(/^http:\/\/127\.0\.0\.1:9099\//)
+  // The emulator's inline form handlers run after its external assets.
+  await popup.waitForLoadState('domcontentloaded')
   await popup.getByRole('button', { name: 'Add new account' }).click()
   await popup.locator('#email-input').fill(email)
   await popup.locator('#display-name-input').fill(name)
