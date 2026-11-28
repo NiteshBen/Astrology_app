@@ -24,7 +24,7 @@ export default defineConfig({
   testDir: './e2e',
   forbidOnly: Boolean(process.env.CI),
   workers: process.env.CI ? 2 : 3,
-  reporter: 'list',
+  reporter: process.env.CI ? [['list'], ['github']] : 'list',
   use: { trace: 'retain-on-failure' },
   projects: environments.flatMap(({ name, baseURL }) => profiles.filter(({ use }) => (
     !chromiumPath || use.defaultBrowserType === 'chromium'
