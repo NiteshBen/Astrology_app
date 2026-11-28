@@ -1,0 +1,140 @@
+import { expect, test } from '@playwright/test'
+
+const grahas = ['☉Sun', '☽Moon', '♂Mars', '☿Mercury', '♃Jupiter', '♀Venus', '♄Saturn', '☊Rahu', '☋Ketu']
+const hindiGrahas = ['☉सूर्य', '☽चंद्रमा', '♂मंगल', '☿बुध', '♃बृहस्पति', '♀शुक्र', '♄शनि', '☊राहु', '☋केतु']
+
+async function chooseCity(page, search, option, keyboard = false) {
+  const input = page.getByRole('combobox')
+  await input.fill(search)
+  const match = page.getByRole('option', { name: option, exact: true })
+  await expect(match).toBeVisible()
+  if (keyboard) {
+    await input.press('ArrowDown')
+    await expect(match).toHaveAttribute('aria-selected', 'true')
+    await input.press('Enter')
+  } else {
+    await match.click()
+  }
+}
+
+async function expectPageFits(page) {
+  await expect.poll(() => page.evaluate(() =>
+    document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  )).toBeLessThanOrEqual(0)
+}
+
+test.beforeEach(async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2024-03-10T02:00:00Z'))
+})
+
+test('Kundli validates inputs and renders a complete birth chart', async ({ page, isMobile }) => {
+  const pageErrors = []
+  page.on('pageerror', (error) => pageErrors.push(error.message))
+  await page.goto('./')
+  await expect(page).toHaveTitle('Tara Ved — Vedic Birth Chart')
+  await page.getByRole('link', { name: 'Create my Kundli' }).click()
+  const submit = page.getByRole('button', { name: 'Generate birth chart' })
+  await submit.click()
+  await expect(page.getByRole('alert')).toHaveText('Enter your birth date.')
+  await page.getByLabel('Birth date').fill('1899-12-31')
+  await submit.click()
+  await expect(page.getByRole('alert')).toHaveText('Choose a birth date from 1900 through today.')
+  await page.getByLabel('Birth date').fill('1990-06-15')
+  await submit.click()
+  await expect(page.getByRole('alert')).toHaveText('Enter your birth time or select the unknown-time option.')
+  await page.getByLabel('Birth time', { exact: true }).fill('09:00')
+  await page.getByRole('combobox').fill('NoSuchCity')
+  await expect(page.getByText('No matching city.', { exact: false })).toBeVisible()
+  await submit.click()
+  await expect(page.getByRole('alert')).toHaveText('Select a birthplace from the suggestions to continue.')
+  await chooseCity(page, 'New Delhi', 'New Delhi, Delhi, India', !isMobile)
+  await submit.click()
+  await expect(page.getByRole('heading', { name: 'Your birth chart', exact: true })).toBeFocused()
+  await expect(page.locator('.summaries')).toHaveText(/Cancer[\s\S]*Aquarius[\s\S]*Shatabhisha/)
+  await expect(page.locator('tbody .graha-label')).toHaveText(grahas)
+  await expect(page.locator('.chart-grid .graha-label')).toHaveCount(9)
+  for (const graha of grahas) {
+    await expect(page.locator('.chart-grid .graha-label').filter({ hasText: graha })).toHaveCount(1)
+  }
+  await expect(page.getByRole('columnheader', { name: 'House' })).toBeVisible()
+  expect(await page.evaluate(async () => (await document.fonts.load('16px "Graha Symbols"')).length)).toBeGreaterThan(0)
+  await expectPageFits(page)
+  expect(pageErrors).toEqual([])
+})
+
+test('unknown birth time omits houses and leaves birth data out of browser storage', async ({ page }) => {
+  await page.goto('./')
+  await page.getByLabel('Birth date').fill('1990-06-15')
+  const unknown = page.getByLabel("I don't know my birth time")
+  await unknown.check()
+  await expect(page.getByLabel('Birth time', { exact: true })).toBeDisabled()
+  await chooseCity(page, 'New Delhi', 'New Delhi, Delhi, India')
+  await page.getByRole('button', { name: 'Generate birth chart' }).click()
+  await expect(page.getByText(/Birth time is unknown\. This chart uses local noon/)).toBeVisible()
+  await expect(page.getByRole('columnheader', { name: 'House' })).toHaveCount(0)
+  await expect(page.locator('tbody tr')).toHaveCount(9)
+  expect(await page.evaluate(() => [localStorage.length, sessionStorage.length])).toEqual([0, 0])
+  await unknown.uncheck()
+  await expect(page.getByLabel('Birth time', { exact: true })).toBeEnabled()
+  await expect(page.getByRole('heading', { name: 'Your birth chart', exact: true })).toHaveCount(0)
+})
+
+test('Panchang follows the city clock and keeps a manually selected date', async ({ page, isMobile }) => {
+  await page.goto('./')
+  await page.getByRole('link', { name: /^Today/ }).click()
+  const date = page.getByLabel('Local date')
+  await expect(date).toHaveValue('2024-03-10')
+  await expect(page.getByText('Current tithi', { exact: true })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Sunrise & sunset' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Rahu Kaal' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Favourable windows' })).toBeVisible()
+  await chooseCity(page, 'New York', 'New York, United States of America', !isMobile)
+  await expect(date).toHaveValue('2024-03-09')
+  await page.getByRole('button', { name: 'Next day' }).click()
+  await expect(date).toHaveValue('2024-03-10')
+  await expect(page.locator('.transition-list time')).toBeVisible()
+  await expect(page.getByText('Current tithi', { exact: true })).toHaveCount(0)
+  await page.getByRole('button', { name: 'Previous day' }).click()
+  await expect(date).toHaveValue('2024-03-09')
+  await date.fill('2024-03-13')
+  await expect(page.getByText('Omitted on Wednesday', { exact: true })).toBeVisible()
+  await chooseCity(page, 'Sydney', 'Sydney, New South Wales, Australia')
+  await expect(date).toHaveValue('2024-03-13')
+  await expect(page.locator('#panchang-location')).toContainText('Australia/Sydney')
+  await page.getByRole('button', { name: 'Today', exact: true }).click()
+  await expect(date).toHaveValue('2024-03-10')
+  await expectPageFits(page)
+  await page.getByRole('link', { name: 'Create Kundli', exact: false }).click()
+  await expect(page.getByRole('heading', { name: 'Create your birth chart' })).toBeVisible()
+})
+
+test('Hindi and English preserve chart and Panchang state and persist across pages', async ({ page }) => {
+  await page.goto('./')
+  await page.getByRole('button', { name: 'हिन्दी' }).click()
+  await expect(page.locator('html')).toHaveAttribute('lang', 'hi')
+  await page.getByRole('button', { name: 'जन्म कुंडली बनाएं', exact: true }).click()
+  await expect(page.getByRole('alert')).toHaveText('अपनी जन्म तिथि दर्ज करें।')
+  await page.getByLabel('जन्म तिथि').fill('1990-06-15')
+  await page.getByLabel('जन्म समय', { exact: true }).fill('09:00')
+  await chooseCity(page, 'नई दिल्ली', 'नई दिल्ली, दिल्ली, भारत')
+  await page.getByRole('button', { name: 'जन्म कुंडली बनाएं', exact: true }).click()
+  await expect(page.getByRole('heading', { name: 'आपकी जन्म कुंडली', exact: true })).toBeVisible()
+  await expect(page.locator('tbody .graha-label')).toHaveText(hindiGrahas)
+  await expectPageFits(page)
+  await page.getByRole('button', { name: 'English' }).click()
+  await expect(page.getByRole('heading', { name: 'Your birth chart', exact: true })).toBeVisible()
+  await expect(page.getByLabel('Birth date')).toHaveValue('1990-06-15')
+  await expect(page.getByLabel('Birth time', { exact: true })).toHaveValue('09:00')
+  await page.getByRole('button', { name: 'हिन्दी' }).click()
+  await page.getByRole('link', { name: /^आज/ }).click()
+  await expect(page.getByRole('heading', { name: 'राहु काल' })).toBeVisible()
+  await page.getByLabel('स्थानीय तारीख').fill('2026-11-27')
+  await expect(page.locator('.transition-list time')).toBeVisible()
+  await page.getByRole('button', { name: 'English' }).click()
+  await expect(page.getByLabel('Local date')).toHaveValue('2026-11-27')
+  await page.reload()
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en')
+  await expect(page.getByRole('heading', { name: 'Rahu Kaal' })).toBeVisible()
+  expect(await page.evaluate(() => Object.keys(localStorage))).toEqual(['tara-ved-language'])
+  await expectPageFits(page)
+})

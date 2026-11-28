@@ -16,6 +16,17 @@ npm run preview
 
 The build creates a static website in `dist/`. Relative asset URLs support hosting under a repository path.
 
+## Browser regression tests
+
+```sh
+npx playwright install --with-deps chromium firefox webkit
+npm run test:browser
+```
+
+Playwright starts both Vite development mode and a production build served under `/Astrology_app/`. Each runs on desktop Chromium, Firefox and WebKit, plus emulated Android, iPhone and a 320 px viewport. Set `TARA_SITE_URL` to run the same checks against a deployed build. Set `TARA_CHROMIUM_PATH` to use a local Chromium executable and run only the Chromium profiles.
+
+The **Website regression tests** workflow checks the local build modes and the deployed GitHub Pages site in separate jobs. The live job tests the version already deployed when it runs.
+
 ## Language
 
 Both pages offer an English/Hindi toggle. The browser stores only the language preference. The bundled location catalogue retains its original spelling for places without Hindi aliases. Native date and time pickers may follow the device language.

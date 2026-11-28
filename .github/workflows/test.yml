@@ -1,0 +1,37 @@
+name: Website regression tests
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  browser:
+    name: Browser tests (${{ matrix.target }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [development-and-production, live-pages]
+    env:
+      TARA_SITE_URL: ${{ matrix.target == 'live-pages' && 'https://niteshben.github.io/Astrology_app/' || '' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - if: matrix.target == 'development-and-production'
+        run: npm test
+      - run: npx playwright install --with-deps chromium firefox webkit
+      - run: npm run test:browser
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-${{ matrix.target }}
+          path: test-results/
+          if-no-files-found: ignore
