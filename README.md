@@ -56,6 +56,10 @@ Kundli Matching uses the same geocentric Lahiri Moon longitude as Kundli. The ei
 - Unknown time uses the entire local civil date. The calculator evaluates each distinct combination of Moon sign, nakshatra and Vashya group, including changes at 0° of Aries. The total range comes from complete possible score combinations. Exact birth times that are skipped or repeated by local clock changes prompt the visitor to change the time or choose unknown time.
 - Different Ashtakoota conventions can give different scores. This implementation does not include exceptions to Nadi or Bhakoot, or assess Manglik status.
 
+### Accuracy regression fixtures
+
+The matching accuracy tests use synthetic birth records. Their fixed reference values were generated with Swiss Ephemeris 2.10.03 in Lahiri sidereal mode, Moshier lunar positions, and Python's IANA time-zone conversion. The score fixture uses the reference pairing tables and the conventions above. It tests five boundaries on both sides and checks unknown-time ranges against every UTC minute on the selected local dates, including 23- and 25-hour days. The exact-position assertions allow a 0.01° difference for these cases.
+
 ## GitHub Pages
 
 In the repository's **Settings → Pages**, choose **GitHub Actions** as the source. The `Deploy GitHub Pages` workflow runs the calculation tests before building and publishing the site on pushes to `main`. If Pages was enabled after the push, dispatch the workflow from the Actions tab.

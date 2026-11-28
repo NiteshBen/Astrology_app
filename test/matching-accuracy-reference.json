@@ -1,0 +1,583 @@
+{
+  "reference": "Swiss Ephemeris 2.10.03 Moshier geocentric Moon, Lahiri sidereal mode, Python zoneinfo. Scores use the documented Tara Ved convention and the independent PyJHora reference tables. Unknown days were sampled at every UTC minute within their local-day boundaries.",
+  "exact": [
+    {
+      "label": "historical Indian local mean time",
+      "groom": {
+        "date": "1905-09-08",
+        "time": "15:12",
+        "timezone": "Asia/Kolkata"
+      },
+      "bride": {
+        "date": "1921-02-15",
+        "time": "18:45",
+        "timezone": "Asia/Kathmandu"
+      },
+      "moon": [
+        260.575597,
+        30.638537
+      ],
+      "points": [
+        1,
+        2.0,
+        3.0,
+        0,
+        0.5,
+        0,
+        0,
+        8
+      ]
+    },
+    {
+      "label": "opposite sides of the international date line",
+      "groom": {
+        "date": "1999-12-31",
+        "time": "23:58",
+        "timezone": "Pacific/Honolulu"
+      },
+      "bride": {
+        "date": "2000-01-01",
+        "time": "04:15",
+        "timezone": "Pacific/Kiritimati"
+      },
+      "moon": [
+        198.451554,
+        188.507774
+      ],
+      "points": [
+        1,
+        2.0,
+        3.0,
+        4,
+        5.0,
+        6,
+        7,
+        0
+      ]
+    },
+    {
+      "label": "wartime and daylight-saving offsets",
+      "groom": {
+        "date": "1942-09-01",
+        "time": "12:34",
+        "timezone": "Europe/London"
+      },
+      "bride": {
+        "date": "2024-11-03",
+        "time": "03:15",
+        "timezone": "America/New_York"
+      },
+      "moon": [
+        32.34792,
+        217.286471
+      ],
+      "points": [
+        0,
+        1.0,
+        1.5,
+        2,
+        3.0,
+        0,
+        7,
+        8
+      ]
+    },
+    {
+      "label": "non-hour offsets in different hemispheres",
+      "groom": {
+        "date": "2024-07-17",
+        "time": "09:20",
+        "timezone": "Australia/Adelaide"
+      },
+      "bride": {
+        "date": "2024-03-10",
+        "time": "03:10",
+        "timezone": "America/St_Johns"
+      },
+      "moon": [
+        214.966833,
+        323.962037
+      ],
+      "points": [
+        1,
+        0.0,
+        3.0,
+        1,
+        0.5,
+        5,
+        7,
+        8
+      ]
+    }
+  ],
+  "boundaries": [
+    {
+      "label": "Aries rollover",
+      "threshold": 0,
+      "before": {
+        "date": "2024-04-09",
+        "time": "07:30",
+        "timezone": "Asia/Kolkata"
+      },
+      "after": {
+        "date": "2024-04-09",
+        "time": "07:36",
+        "timezone": "Asia/Kolkata"
+      },
+      "bride": {
+        "date": "1992-08-21",
+        "time": "09:00",
+        "timezone": "Asia/Kolkata"
+      },
+      "longitudes": [
+        359.977666,
+        0.03991
+      ],
+      "points": [
+        [
+          1,
+          1.0,
+          1.5,
+          3,
+          0.5,
+          1,
+          7,
+          0
+        ],
+        [
+          1,
+          2.0,
+          1.5,
+          2,
+          3.0,
+          1,
+          0,
+          8
+        ]
+      ]
+    },
+    {
+      "label": "nakshatra change without a sign change",
+      "threshold": 320,
+      "before": {
+        "date": "1990-06-15",
+        "time": "14:31",
+        "timezone": "Asia/Kolkata"
+      },
+      "after": {
+        "date": "1990-06-15",
+        "time": "14:37",
+        "timezone": "Asia/Kolkata"
+      },
+      "bride": {
+        "date": "1992-08-21",
+        "time": "09:00",
+        "timezone": "Asia/Kolkata"
+      },
+      "longitudes": [
+        319.97245,
+        320.027943
+      ],
+      "points": [
+        [
+          0,
+          0.5,
+          1.5,
+          2,
+          5.0,
+          6,
+          7,
+          8
+        ],
+        [
+          0,
+          0.5,
+          1.5,
+          1,
+          5.0,
+          0,
+          7,
+          8
+        ]
+      ]
+    },
+    {
+      "label": "Sagittarius Vashya half-sign",
+      "threshold": 255,
+      "before": {
+        "date": "2024-01-10",
+        "time": "22:24",
+        "timezone": "Asia/Kolkata"
+      },
+      "after": {
+        "date": "2024-01-10",
+        "time": "22:30",
+        "timezone": "Asia/Kolkata"
+      },
+      "bride": {
+        "date": "1992-08-21",
+        "time": "09:00",
+        "timezone": "Asia/Kolkata"
+      },
+      "longitudes": [
+        254.975214,
+        255.035437
+      ],
+      "points": [
+        [
+          1,
+          0.5,
+          3.0,
+          0,
+          0.5,
+          0,
+          0,
+          8
+        ],
+        [
+          1,
+          2.0,
+          3.0,
+          0,
+          0.5,
+          0,
+          0,
+          8
+        ]
+      ]
+    },
+    {
+      "label": "Capricorn Vashya half-sign",
+      "threshold": 285,
+      "before": {
+        "date": "2024-01-12",
+        "time": "23:20",
+        "timezone": "Asia/Kolkata"
+      },
+      "after": {
+        "date": "2024-01-12",
+        "time": "23:26",
+        "timezone": "Asia/Kolkata"
+      },
+      "bride": {
+        "date": "1992-08-21",
+        "time": "09:00",
+        "timezone": "Asia/Kolkata"
+      },
+      "longitudes": [
+        284.969536,
+        285.031501
+      ],
+      "points": [
+        [
+          1,
+          2.0,
+          3.0,
+          0,
+          5.0,
+          1,
+          0,
+          0
+        ],
+        [
+          1,
+          1.0,
+          3.0,
+          0,
+          5.0,
+          1,
+          0,
+          0
+        ]
+      ]
+    },
+    {
+      "label": "Moon sign change within one nakshatra",
+      "threshold": 30,
+      "before": {
+        "date": "2024-04-11",
+        "time": "08:38",
+        "timezone": "Asia/Kolkata"
+      },
+      "after": {
+        "date": "2024-04-11",
+        "time": "08:44",
+        "timezone": "Asia/Kolkata"
+      },
+      "bride": {
+        "date": "1992-08-21",
+        "time": "09:00",
+        "timezone": "Asia/Kolkata"
+      },
+      "longitudes": [
+        29.977561,
+        30.037129
+      ],
+      "points": [
+        [
+          1,
+          2.0,
+          3.0,
+          4,
+          3.0,
+          6,
+          0,
+          0
+        ],
+        [
+          1,
+          2.0,
+          3.0,
+          4,
+          5.0,
+          6,
+          7,
+          0
+        ]
+      ]
+    }
+  ],
+  "ranges": [
+    {
+      "label": "23-hour spring-forward birth date",
+      "groom": {
+        "date": "2024-03-10",
+        "time": null,
+        "timezone": "America/New_York"
+      },
+      "bride": {
+        "date": "1992-08-21",
+        "time": "09:00",
+        "timezone": "Asia/Kolkata"
+      },
+      "groomHours": 23,
+      "brideHours": null,
+      "groomPlacements": [
+        [
+          10,
+          24,
+          1
+        ],
+        [
+          11,
+          24,
+          2
+        ],
+        [
+          11,
+          25,
+          2
+        ]
+      ],
+      "bridePlacements": [
+        [
+          1,
+          2,
+          0
+        ]
+      ],
+      "total": [
+        20.0,
+        23.0
+      ],
+      "factors": [
+        [
+          0,
+          1
+        ],
+        [
+          0.5,
+          1.0
+        ],
+        [
+          1.5,
+          1.5
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          0.5,
+          5.0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          7,
+          7
+        ],
+        [
+          8,
+          8
+        ]
+      ]
+    },
+    {
+      "label": "25-hour fall-back date and a second unknown time",
+      "groom": {
+        "date": "2024-11-03",
+        "time": null,
+        "timezone": "America/New_York"
+      },
+      "bride": {
+        "date": "2024-04-09",
+        "time": null,
+        "timezone": "Asia/Kolkata"
+      },
+      "groomHours": 25,
+      "brideHours": 24,
+      "groomPlacements": [
+        [
+          7,
+          16,
+          4
+        ],
+        [
+          7,
+          17,
+          4
+        ]
+      ],
+      "bridePlacements": [
+        [
+          11,
+          26,
+          2
+        ],
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "total": [
+        12.0,
+        27.0
+      ],
+      "factors": [
+        [
+          1,
+          1
+        ],
+        [
+          2.0,
+          2.0
+        ],
+        [
+          1.5,
+          3.0
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          5.0,
+          5.0
+        ],
+        [
+          0,
+          6
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          8
+        ]
+      ]
+    },
+    {
+      "label": "historical Kathmandu with a non-hour offset",
+      "groom": {
+        "date": "1921-02-15",
+        "time": null,
+        "timezone": "Asia/Kathmandu"
+      },
+      "bride": {
+        "date": "1905-09-08",
+        "time": null,
+        "timezone": "Asia/Kolkata"
+      },
+      "groomHours": 24,
+      "brideHours": 24,
+      "groomPlacements": [
+        [
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          2,
+          0
+        ],
+        [
+          1,
+          2,
+          0
+        ]
+      ],
+      "bridePlacements": [
+        [
+          8,
+          18,
+          1
+        ],
+        [
+          8,
+          19,
+          1
+        ],
+        [
+          8,
+          19,
+          0
+        ]
+      ],
+      "total": [
+        12.0,
+        23.0
+      ],
+      "factors": [
+        [
+          0,
+          1
+        ],
+        [
+          0.5,
+          2.0
+        ],
+        [
+          1.5,
+          3.0
+        ],
+        [
+          0,
+          3
+        ],
+        [
+          0.5,
+          5.0
+        ],
+        [
+          0,
+          6
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          8
+        ]
+      ]
+    }
+  ]
+}
