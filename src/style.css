@@ -10,15 +10,15 @@ button,a,input,summary{touch-action:manipulation}
 .site-header{border-bottom:1px solid #30384a}
 .nav,.footer{display:flex;align-items:center;justify-content:space-between;min-height:72px;gap:20px}
 .wordmark{display:inline-flex;align-items:center;gap:10px;font:600 26px/1 var(--display);white-space:nowrap}
-.wordmark span{color:var(--gold);font:31px/1 system-ui}
+.wordmark > [aria-hidden]{color:var(--gold);font:31px/1 system-ui}
 nav{display:flex;align-items:center;gap:28px;font-size:14px}
 nav>a:first-child{color:var(--muted)}
 .nav-action{border:1px solid #755f47;border-radius:8px;padding:9px 14px;color:var(--gold);white-space:nowrap}
-.nav-action span,.button span{margin-left:8px}
+.nav-action > [aria-hidden],.button > [aria-hidden]{margin-left:8px}
 .hero{position:relative;display:grid;grid-template-columns:.98fr 1.02fr;align-items:center;min-height:491px;isolation:isolate}
 .hero-copy{z-index:1;padding:54px 0}
 .eyebrow{display:flex;align-items:center;gap:10px;font-size:11px;font-weight:750;letter-spacing:.19em;color:var(--gold);margin:0 0 15px}
-.eyebrow span{display:inline-block;width:22px;height:1px;background:var(--gold)}
+.eyebrow > span:empty:first-child{display:inline-block;width:22px;height:1px;background:var(--gold)}
 h1,h2,h3,p{margin:0}
 h1,h2{font-family:var(--display);font-weight:400;line-height:1.04;letter-spacing:-.035em}
 h1{font-size:clamp(64px,8vw,116px)}
@@ -92,7 +92,7 @@ footer{border-top:1px solid #30384a;color:var(--muted);font-size:14px}
   .result-heading{align-items:start;flex-direction:column}
 }
 @media(max-width:480px){
-  .wordmark{font-size:22px}.wordmark span{font-size:25px}
+  .wordmark{font-size:22px}.wordmark > [aria-hidden]{font-size:25px}
   nav{gap:8px;font-size:13px}.wide-nav-label{display:none}
   h1{font-size:clamp(57px,16vw,78px)}
   .hero-art{min-height:205px}
@@ -138,4 +138,22 @@ footer{border-top:1px solid #30384a;color:var(--muted);font-size:14px}
 @media(max-width:380px){
   .nav{gap:8px}
   .nav-action{padding-inline:8px}
+}
+
+.language-toggle{min-height:44px;padding:4px 8px;border:1px solid #755f47;border-radius:8px;background:transparent;color:var(--gold);font-weight:650;cursor:pointer}
+.language-toggle:hover{background:var(--panel)}
+:lang(hi) h1,:lang(hi) h2{line-height:1.25;letter-spacing:0}
+:lang(hi) .hero h1,:lang(hi) .day-intro h1{font-size:clamp(45px,7vw,96px)}
+:lang(hi) .eyebrow{letter-spacing:.06em}
+:lang(hi) .chart-symbols .graha-label{white-space:normal;overflow-wrap:anywhere;max-width:100%}
+@media(max-width:540px){
+  .nav nav{gap:8px}
+  .language-toggle{font-size:12px;padding-inline:6px}
+}
+@media(max-width:380px){
+  .nav .wordmark{gap:6px;font-size:19px}
+  .nav .wordmark > [aria-hidden]{font-size:21px}
+  .nav .nav-action{padding-inline:5px}
+  .nav .nav-action > [aria-hidden]{display:none}
+  :lang(hi) table{font-size:12px}
 }

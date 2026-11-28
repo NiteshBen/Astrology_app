@@ -16,6 +16,10 @@ npm run preview
 
 The build creates a static website in `dist/`. Relative asset URLs support hosting under a repository path.
 
+## Language
+
+Both pages offer an English/Hindi toggle. The browser stores only the language preference. The bundled location catalogue retains its original spelling for places without Hindi aliases. Native date and time pickers may follow the device language.
+
 ## Calculation conventions
 
 - Astronomy Engine calculates geocentric planetary and lunar positions. A mean Lahiri offset, approximated by a precession polynomial, converts the longitudes to the sidereal zodiac.

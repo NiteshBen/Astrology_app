@@ -4,70 +4,71 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0b1221">
-  <meta name="description" content="Create a free Vedic birth chart and explore your ascendant, Moon sign, nakshatra and graha placements.">
-  <title>Tara Ved — Vedic Birth Chart</title>
+  <meta data-i18n-content name="description" content="Create a free Vedic birth chart and explore your ascendant, Moon sign, nakshatra and graha placements.">
+  <title data-i18n>Tara Ved — Vedic Birth Chart</title>
 </head>
 <body>
   <header class="site-header" id="top">
     <div class="shell nav">
-      <a class="wordmark" href="#top"><span aria-hidden="true">✺</span> Tara Ved</a>
-      <nav aria-label="Main navigation">
-        <a href="./today.html">Today<span class="wide-nav-label"> &amp; Panchang</span></a>
-        <a class="nav-action" href="#kundli">Create Kundli <span aria-hidden="true">→</span></a>
+      <a class="wordmark" href="#top"><span aria-hidden="true">✺</span> <span data-i18n>Tara Ved</span></a>
+      <nav data-i18n-label aria-label="Main navigation">
+        <a href="./today.html"><span data-i18n>Today</span><span class="wide-nav-label"> <span data-i18n>&amp; Panchang</span></span></a>
+        <a class="nav-action" href="#kundli"><span data-i18n>Create Kundli</span> <span aria-hidden="true">→</span></a>
+        <button class="language-toggle" type="button" data-language-toggle hidden><span lang="hi">हिन्दी</span></button>
       </nav>
     </div>
   </header>
   <main>
     <section class="hero shell" aria-labelledby="hero-title">
       <div class="hero-copy">
-        <p class="eyebrow"><span></span> VEDIC ASTROLOGY</p>
-        <h1 id="hero-title">The sky at<br>your <em>birth.</em></h1>
-        <p class="hero-description">Discover your Janam Kundli, a Vedic map of the planets at the moment you were born.</p>
-        <a class="button" href="#kundli">Create my Kundli <span aria-hidden="true">→</span></a>
+        <p class="eyebrow"><span></span> <span data-i18n>VEDIC ASTROLOGY</span></p>
+        <h1 id="hero-title"><span data-i18n>The sky at</span><br><span data-i18n>your </span><em><span data-i18n>birth.</span></em></h1>
+        <p class="hero-description"><span data-i18n>Discover your Janam Kundli, a Vedic map of the planets at the moment you were born.</span></p>
+        <a class="button" href="#kundli"><span data-i18n>Create my Kundli</span> <span aria-hidden="true">→</span></a>
       </div>
       <div class="hero-art" aria-hidden="true"></div>
     </section>
     <section class="workspace" id="kundli" aria-labelledby="kundli-title">
       <div class="shell work-grid">
         <div class="section-copy">
-          <p class="eyebrow"><span></span> JANAM KUNDLI</p>
-          <h2 id="kundli-title">Create your<br>birth chart</h2>
-          <p>Use the date, local time and city where you were born. Your birth details stay in this browser tab.</p>
+          <p class="eyebrow"><span></span> <span data-i18n>JANAM KUNDLI</span></p>
+          <h2 id="kundli-title"><span data-i18n>Create your</span><br><span data-i18n>birth chart</span></h2>
+          <p><span data-i18n>Use the date, local time and city where you were born. Your birth details stay in this browser tab.</span></p>
         </div>
         <form id="birth-form">
           <noscript><p class="form-error">Enable JavaScript to calculate a chart in your browser.</p></noscript>
           <div class="form-row">
-            <label for="birth-date">Birth date
+            <label for="birth-date"><span data-i18n>Birth date</span>
               <input id="birth-date" type="date" min="1900-01-01" required>
             </label>
-            <label for="birth-time">Birth time
+            <label for="birth-time"><span data-i18n>Birth time</span>
               <input id="birth-time" type="time" required>
             </label>
           </div>
-          <label class="check"><input id="unknown-time" type="checkbox"> I don't know my birth time</label>
-          <label for="birth-city">Birthplace</label>
+          <label class="check"><input id="unknown-time" type="checkbox"> <span data-i18n>I don't know my birth time</span></label>
+          <label for="birth-city"><span data-i18n>Birthplace</span></label>
           <div class="city-field">
-            <input id="birth-city" type="search" placeholder="Search for a city" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="city-options" required>
-            <ul class="city-options" id="city-options" role="listbox" aria-label="Matching cities" hidden></ul>
+            <input id="birth-city" type="search" data-i18n-placeholder placeholder="Search for a city" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="city-options" aria-describedby="city-help" required>
+            <ul class="city-options" id="city-options" role="listbox" data-i18n-label aria-label="Matching cities" hidden></ul>
           </div>
-          <p id="city-help" class="field-help" aria-live="polite">Select a city from the suggestions.</p>
+          <p id="city-help" class="field-help" aria-live="polite"><span data-i18n>Select a city from the suggestions.</span></p>
           <p id="form-error" class="form-error" role="alert" hidden></p>
-          <button class="button submit" type="submit" disabled>Generate birth chart <span aria-hidden="true">→</span></button>
+          <button class="button submit" type="submit" disabled><span data-i18n>Generate birth chart</span> <span aria-hidden="true">→</span></button>
         </form>
       </div>
       <section id="result" class="shell result" aria-labelledby="result-title" hidden></section>
     </section>
     <section class="shell guide" id="guide" aria-labelledby="guide-title">
-      <h2 id="guide-title">Reading your Kundli</h2>
+      <h2 id="guide-title"><span data-i18n>Reading your Kundli</span></h2>
       <div class="guide-grid">
-        <article><span aria-hidden="true">☉</span><h3>Ascendant</h3><p>Also called Lagna, the zodiac sign rising on the eastern horizon at your birth. It determines where the houses begin.</p></article>
-        <article><span aria-hidden="true">☾</span><h3>Moon sign</h3><p>Also called Chandra Rashi, the sidereal zodiac sign occupied by the Moon at your birth.</p></article>
-        <article><span aria-hidden="true">✧</span><h3>Nakshatra</h3><p>One of 27 divisions of the zodiac. Your birth nakshatra describes the Moon's position in this finer division.</p></article>
+        <article><span aria-hidden="true">☉</span><h3><span data-i18n>Ascendant</span></h3><p><span data-i18n>Also called Lagna, the zodiac sign rising on the eastern horizon at your birth. It determines where the houses begin.</span></p></article>
+        <article><span aria-hidden="true">☾</span><h3><span data-i18n>Moon sign</span></h3><p><span data-i18n>Also called Chandra Rashi, the sidereal zodiac sign occupied by the Moon at your birth.</span></p></article>
+        <article><span aria-hidden="true">✧</span><h3><span data-i18n>Nakshatra</span></h3><p><span data-i18n>One of 27 divisions of the zodiac. Your birth nakshatra describes the Moon's position in this finer division.</span></p></article>
       </div>
-      <details><summary>How is the chart calculated?</summary><p>Tara Ved uses geocentric positions, a Lahiri sidereal offset, mean lunar nodes and whole-sign houses. Birthplace supplies the coordinates and time zone. An unknown time uses local noon for estimated planetary positions and leaves out the ascendant and houses.</p></details>
+      <details><summary><span data-i18n>How is the chart calculated?</span></summary><p><span data-i18n>Tara Ved uses geocentric positions, a Lahiri sidereal offset, mean lunar nodes and whole-sign houses. Birthplace supplies the coordinates and time zone. An unknown time uses local noon for estimated planetary positions and leaves out the ascendant and houses.</span></p></details>
     </section>
   </main>
-  <footer><div class="shell footer"><a class="wordmark" href="#top"><span aria-hidden="true">✺</span> Tara Ved</a><p>Vedic birth charts</p></div></footer>
+  <footer><div class="shell footer"><a class="wordmark" href="#top"><span aria-hidden="true">✺</span> <span data-i18n>Tara Ved</span></a><p><span data-i18n>Vedic birth charts</span></p></div></footer>
   <script type="module" src="/src/main.js"></script>
 </body>
 </html>

@@ -1,3 +1,4 @@
+import { locale, setupLanguage, t } from './language.js'
 import { setupCityPicker } from './city-picker.js'
 import './style.css'
 import { calculateChart, degreesInSign, glyphs, signs } from './chart.js'
@@ -13,11 +14,14 @@ const error = document.querySelector('#form-error')
 const result = document.querySelector('#result')
 const today = new Date()
 date.max = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`
-const formatter = new Intl.DateTimeFormat('en', { dateStyle: 'long', timeZone: 'UTC' })
 const cityPicker = setupCityPicker({ cityInput, list, cityHelp })
 
+let errorMessage = ''
+let currentChart
+
 function showError(message = '') {
-  error.textContent = message
+  errorMessage = message
+  error.textContent = t(message)
   error.hidden = !message
 }
 
@@ -30,7 +34,7 @@ const gridPlaces = [[1,2],[1,3],[1,4],[2,4],[3,4],[4,4],[4,3],[4,2],[4,1],[3,1],
 const grahaSymbols = { Sun: '☉', Moon: '☽', Mars: '♂', Mercury: '☿', Jupiter: '♃', Venus: '♀', Saturn: '♄', Rahu: '☊', Ketu: '☋' }
 
 function grahaLabel(name) {
-  return `<span class="graha-label"><span class="graha-icon" aria-hidden="true">${grahaSymbols[name]}</span>${name}</span>`
+  return `<span class="graha-label"><span class="graha-icon" aria-hidden="true">${grahaSymbols[name]}</span>${t(name)}</span>`
 }
 
 function chartGrid(chart) {
@@ -39,36 +43,39 @@ function chartGrid(chart) {
     const bodies = chart.planets.filter((planet) => planet.sign === index)
     const ascends = chart.rising?.sign === index
     return `<div class="chart-cell${ascends ? ' rising-cell' : ''}" style="grid-area:${row}/${column}">
-      <small>${sign}</small>
-      <div class="chart-symbols">${ascends ? '<abbr title="Ascendant">Asc</abbr>' : ''}${bodies.map(({ name }) => grahaLabel(name)).join('')}</div>
+      <small>${t(sign)}</small>
+      <div class="chart-symbols">${ascends ? `<abbr title="${t('Ascendant')}">${t('Asc')}</abbr>` : ''}${bodies.map(({ name }) => grahaLabel(name)).join('')}</div>
     </div>`
   }).join('')
 }
 
-function renderChart(chart) {
+function renderChart(chart, reveal = false) {
+  const formatter = new Intl.DateTimeFormat(locale(), { dateStyle: 'long', timeZone: 'UTC' })
+  const number = new Intl.NumberFormat(locale(), { useGrouping: false })
   const { rising, moon, nakshatra, pada, planets } = chart
   result.innerHTML = `
     <div class="result-heading">
-      <div><p class="eyebrow"><span></span> YOUR JANAM KUNDLI</p><h2 id="result-title" tabindex="-1">Your birth chart</h2><p id="birth-summary"></p></div>
-      <a class="text-link" href="#birth-date">Edit birth details ↑</a>
+      <div><p class="eyebrow"><span></span> ${t('YOUR JANAM KUNDLI')}</p><h2 id="result-title" tabindex="-1">${t('Your birth chart')}</h2><p id="birth-summary"></p></div>
+      <a class="text-link" href="#birth-date">${t('Edit birth details ↑')}</a>
     </div>
-    ${rising ? '' : '<p class="notice">Birth time is unknown. This chart uses local noon. Your Moon sign, nakshatra and pada may change across the day. The ascendant and houses are omitted.</p>'}
+    ${rising ? '' : `<p class="notice">${t('Birth time is unknown. This chart uses local noon. Your Moon sign, nakshatra and pada may change across the day. The ascendant and houses are omitted.')}</p>`}
     <div class="summaries">
-      <article><span aria-hidden="true">${rising ? glyphs[rising.sign] : '–'}</span><h3>Ascendant</h3><p>${rising ? signs[rising.sign] : 'Birth time required'}</p></article>
-      <article><span aria-hidden="true">☾</span><h3>Moon sign</h3><p>${signs[moon.sign]}</p></article>
-      <article><span aria-hidden="true">✧</span><h3>Nakshatra</h3><p>${nakshatra} <small>· Pada ${pada}</small></p></article>
+      <article><span aria-hidden="true">${rising ? glyphs[rising.sign] : '–'}</span><h3>${t('Ascendant')}</h3><p>${rising ? t(signs[rising.sign]) : t('Birth time required')}</p></article>
+      <article><span aria-hidden="true">☾</span><h3>${t('Moon sign')}</h3><p>${t(signs[moon.sign])}</p></article>
+      <article><span aria-hidden="true">✧</span><h3>${t('Nakshatra')}</h3><p>${t(nakshatra)} <small>· ${t('Pada')} ${number.format(pada)}</small></p></article>
     </div>
     <div class="result-detail">
-      <div class="detail-card"><h3>Rashi chart</h3><p>South Indian layout</p><div class="chart-grid" aria-hidden="true">${chartGrid(chart)}<div class="chart-center"><b>✺</b><span>D1</span></div></div></div>
-      <div class="detail-card"><h3>Planetary placements</h3>
-        <table><thead><tr><th scope="col">Graha</th><th scope="col">Sign</th><th scope="col">Degree</th>${rising ? '<th scope="col">House</th>' : ''}</tr></thead>
-        <tbody>${planets.map((planet) => `<tr><th scope="row">${grahaLabel(planet.name)}</th><td>${signs[planet.sign]}</td><td>${degreesInSign(planet.longitude)}</td>${rising ? `<td>${planet.house}</td>` : ''}</tr>`).join('')}</tbody></table>
+      <div class="detail-card"><h3>${t('Rashi chart')}</h3><p>${t('South Indian layout')}</p><div class="chart-grid" aria-hidden="true">${chartGrid(chart)}<div class="chart-center"><b>✺</b><span>D1</span></div></div></div>
+      <div class="detail-card"><h3>${t('Planetary placements')}</h3>
+        <table><thead><tr><th scope="col">${t('Graha')}</th><th scope="col">${t('Sign')}</th><th scope="col">${t('Degree')}</th>${rising ? `<th scope="col">${t('House')}</th>` : ''}</tr></thead>
+        <tbody>${planets.map((planet) => `<tr><th scope="row">${grahaLabel(planet.name)}</th><td>${t(signs[planet.sign])}</td><td>${degreesInSign(planet.longitude)}</td>${rising ? `<td>${number.format(planet.house)}</td>` : ''}</tr>`).join('')}</tbody></table>
       </div>
     </div>`
   result.querySelector('#birth-summary').textContent = [
-    formatter.format(new Date(date.value)), unknown.checked ? 'Time unknown' : time.value, cityPicker.selected.city, cityPicker.selected.timezone,
+    formatter.format(new Date(date.value)), unknown.checked ? t('Time unknown') : time.value, t(cityPicker.selected.city), cityPicker.selected.timezone,
   ].join(' · ')
   result.hidden = false
+  if (!reveal) return
   const heading = result.querySelector('#result-title')
   heading.focus({ preventScroll: true })
   result.scrollIntoView({ block: 'start' })
@@ -76,22 +83,42 @@ function renderChart(chart) {
 
 form.addEventListener('input', () => {
   showError()
+  currentChart = undefined
   result.hidden = true
   result.replaceChildren()
 })
 
 form.addEventListener('submit', (event) => {
   event.preventDefault()
+  if (!date.value || !date.validity.valid) {
+    showError(date.value ? 'Choose a birth date from 1900 through today.' : 'Enter your birth date.')
+    date.focus()
+    return
+  }
+  if (!unknown.checked && !time.value) {
+    showError('Enter your birth time or select the unknown-time option.')
+    time.focus()
+    return
+  }
   if (!cityPicker.selected) {
     showError('Select a birthplace from the suggestions to continue.')
     cityInput.focus()
     return
   }
   try {
-    renderChart(calculateChart({ date: date.value, time: unknown.checked ? null : time.value, city: cityPicker.selected }))
+    currentChart = calculateChart({ date: date.value, time: unknown.checked ? null : time.value, city: cityPicker.selected })
+    showError()
+    renderChart(currentChart, true)
   } catch (failure) {
-    showError(failure.message || 'The chart could not be calculated. Check your birth details and try again.')
+    const message = failure.message
+    showError(message?.startsWith('That local time') ? message : 'The chart could not be calculated. Check your birth details and try again.')
   }
 })
 
+setupLanguage(() => {
+  cityPicker.translate()
+  showError(errorMessage)
+  if (currentChart) renderChart(currentChart)
+})
+form.noValidate = true
 form.querySelector('button[type=submit]').disabled = false
