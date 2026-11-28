@@ -3,19 +3,23 @@ name: Website regression tests
 on:
   push:
   workflow_dispatch:
+  workflow_run:
+    workflows: [Deploy GitHub Pages]
+    types: [completed]
 
 permissions:
   contents: read
 
 jobs:
   browser:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     name: Browser tests (${{ matrix.target }})
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
-        target: [development-and-production, live-pages]
+        target: ${{ fromJSON(github.event_name == 'workflow_run' && '["live-pages"]' || github.event_name == 'workflow_dispatch' && '["development-and-production", "live-pages"]' || '["development-and-production"]') }}
     env:
       TARA_SITE_URL: ${{ matrix.target == 'live-pages' && 'https://niteshben.github.io/Astrology_app/' || '' }}
     steps:

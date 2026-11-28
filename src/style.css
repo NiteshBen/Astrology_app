@@ -155,5 +155,7 @@ footer{border-top:1px solid #30384a;color:var(--muted);font-size:14px}
   .nav .wordmark > [aria-hidden]{font-size:21px}
   .nav .nav-action{padding-inline:5px}
   .nav .nav-action > [aria-hidden]{display:none}
-  :lang(hi) table{font-size:12px}
+  .detail-card table{table-layout:fixed;font-size:12px}
+  .detail-card th,.detail-card td{overflow-wrap:anywhere}
+  .detail-card th .graha-label{white-space:normal}
 }

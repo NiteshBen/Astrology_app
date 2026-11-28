@@ -25,7 +25,7 @@ npm run test:browser
 
 Playwright starts both Vite development mode and a production build served under `/Astrology_app/`. Each runs on desktop Chromium, Firefox and WebKit, plus emulated Android, iPhone and a 320 px viewport. Set `TARA_SITE_URL` to run the same checks against a deployed build. Set `TARA_CHROMIUM_PATH` to use a local Chromium executable and run only the Chromium profiles.
 
-The **Website regression tests** workflow checks the local build modes and the deployed GitHub Pages site in separate jobs. The live job tests the version already deployed when it runs.
+The **Website regression tests** workflow checks both local build modes on pushes. It checks the published site after a successful Pages deployment. A manual run checks all three environments.
 
 ## Language
 
