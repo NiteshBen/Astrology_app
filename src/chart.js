@@ -3,11 +3,11 @@ import { Temporal } from '@js-temporal/polyfill'
 
 export const signs = ['Aries', 'Taurus', 'Gemini', 'Cancer', 'Leo', 'Virgo', 'Libra', 'Scorpio', 'Sagittarius', 'Capricorn', 'Aquarius', 'Pisces']
 export const glyphs = ['♈','♉','♊','♋','♌','♍','♎','♏','♐','♑','♒','♓']
-const stars = ['Ashwini','Bharani','Krittika','Rohini','Mrigashira','Ardra','Punarvasu','Pushya','Ashlesha','Magha','Purva Phalguni','Uttara Phalguni','Hasta','Chitra','Swati','Vishakha','Anuradha','Jyeshtha','Mula','Purva Ashadha','Uttara Ashadha','Shravana','Dhanishta','Shatabhisha','Purva Bhadrapada','Uttara Bhadrapada','Revati']
+export const stars = ['Ashwini','Bharani','Krittika','Rohini','Mrigashira','Ardra','Punarvasu','Pushya','Ashlesha','Magha','Purva Phalguni','Uttara Phalguni','Hasta','Chitra','Swati','Vishakha','Anuradha','Jyeshtha','Mula','Purva Ashadha','Uttara Ashadha','Shravana','Dhanishta','Shatabhisha','Purva Bhadrapada','Uttara Bhadrapada','Revati']
 const rad = Math.PI / 180
 const wrap = (degrees) => ((degrees % 360) + 360) % 360
 
-function birthInstant(date, time, timezone) {
+export function birthInstant(date, time, timezone) {
   const local = Temporal.PlainDateTime.from(`${date}T${time}`)
   if (local.year < 1900 || local.year > 2100) {
     throw new Error('Choose a date between 1900 and 2100.')
@@ -34,11 +34,23 @@ function placement(name, tropical, correction, risingSign) {
   return { name, longitude, sign, house: risingSign === null ? null : ((sign - risingSign + 12) % 12) + 1 }
 }
 
+function julianCenturies(instant) {
+  return (instant.getTime() / 86400000 + 2440587.5 - 2451545) / 36525
+}
+
+function lahiriOffset(centuries) {
+  // Mean Lahiri offset at J2000, with precession over the supported date range.
+  return 23.857092 + 1.3969713 * centuries + 0.0003086 * centuries ** 2
+}
+
+export function siderealMoon(instant) {
+  return wrap(EclipticGeoMoon(instant).lon - lahiriOffset(julianCenturies(instant)))
+}
+
 export function calculateChart({ date, time, city }) {
   const instant = birthInstant(date, time || '12:00', city.timezone)
-  const centuries = (instant.getTime() / 86400000 + 2440587.5 - 2451545) / 36525
-  // Mean Lahiri offset at J2000, with precession over the supported date range.
-  const correction = 23.857092 + 1.3969713 * centuries + 0.0003086 * centuries ** 2
+  const centuries = julianCenturies(instant)
+  const correction = lahiriOffset(centuries)
   const rising = time ? placement('Ascendant', ascendant(instant, city, centuries), correction, null) : null
   const moonLongitude = EclipticGeoMoon(instant).lon
   const node = 125.04452 - 1934.136261 * centuries + 0.0020708 * centuries ** 2 + centuries ** 3 / 450000

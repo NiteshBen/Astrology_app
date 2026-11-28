@@ -1,3 +1,4 @@
+import { localDayBounds } from './local-day.js'
 import { Body, MoonPhase, Observer, SearchMoonPhase, SearchRiseSet } from 'astronomy-engine'
 import { Temporal } from '@js-temporal/polyfill'
 
@@ -44,12 +45,7 @@ function boundaries(start, end) {
 }
 
 export function calculatePanchang(date, city, now = new Date()) {
-  const day = Temporal.PlainDate.from(date)
-  if (day.year < 1900 || day.year > 2100) throw new Error('Choose a date between 1900 and 2100.')
-  const localDay = day.toZonedDateTime(city.timezone)
-  if (!localDay.toPlainDate().equals(day)) throw new Error('That local date was skipped due to a time-zone change.')
-  const start = new Date(localDay.epochMilliseconds)
-  const end = new Date(day.add({ days: 1 }).toZonedDateTime(city.timezone).epochMilliseconds)
+  const { day, start, end } = localDayBounds(date, city.timezone)
   const observer = new Observer(city.lat, city.lng, 0)
   function sunEvent(direction) {
     const event = SearchRiseSet(Body.Sun, observer, direction, start, (end - start) / 86400000)

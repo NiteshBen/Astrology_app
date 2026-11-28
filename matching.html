@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b1221">
+  <meta data-i18n-content name="description" content="Compare two Vedic birth charts with the eight-factor Ashtakoota method.">
+  <title data-i18n>Kundli Matching — Tara Ved</title>
+</head>
+<body>
+  <header class="site-header" id="top">
+    <div class="shell nav">
+      <a class="wordmark" href="./"><span aria-hidden="true">✺</span> <span data-i18n>Tara Ved</span></a>
+      <nav data-i18n-label aria-label="Main navigation">
+        <a href="./today.html"><span data-i18n>Today</span><span class="wide-nav-label"> <span data-i18n>&amp; Panchang</span></span></a>
+        <a class="nav-action" href="./#kundli"><span data-i18n>Create Kundli</span> <span aria-hidden="true">→</span></a>
+        <a aria-current="page" href="./matching.html"><span data-i18n>Matching</span></a>
+        <button class="language-toggle" type="button" data-language-toggle hidden><span lang="hi">हिन्दी</span></button>
+      </nav>
+    </div>
+  </header>
+  <main class="shell matching-page">
+    <header class="day-intro">
+      <p class="eyebrow"><span></span> <span data-i18n>ASHTAKOOTA</span></p>
+      <h1 data-i18n>Kundli Matching</h1>
+      <p data-i18n>Compare two birth charts and see how eight traditional factors make up the score out of 36.</p>
+    </header>
+    <p class="matching-order" data-i18n>Enter each person in the traditional groom or bride scoring position. Switching positions can change Varna, Vashya and Gana scores.</p>
+    <form id="matching-form">
+      <noscript><p data-i18n>Enable JavaScript to calculate a match in your browser.</p></noscript>
+      <div class="match-profiles">
+        <fieldset class="panchang-card" id="groom">
+          <legend data-i18n>Groom</legend>
+          <div class="form-row">
+            <label for="groom-date"><span data-i18n>Birth date</span>
+              <input id="groom-date" type="date" min="1900-01-01" required>
+            </label>
+            <label for="groom-time"><span data-i18n>Birth time</span>
+              <input id="groom-time" type="time" required>
+            </label>
+          </div>
+          <label class="check"><input id="groom-unknown" type="checkbox"> <span data-i18n>I don't know my birth time</span></label>
+          <label for="groom-city"><span data-i18n>Birthplace</span></label>
+          <div class="city-field">
+            <input id="groom-city" type="search" data-i18n-placeholder placeholder="Search for a city" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="groom-options" aria-describedby="groom-help" required>
+            <ul class="city-options" id="groom-options" role="listbox" data-i18n-label aria-label="Matching cities" hidden></ul>
+          </div>
+          <p class="field-help" id="groom-help" aria-live="polite"></p>
+        </fieldset>
+        <fieldset class="panchang-card" id="bride">
+          <legend data-i18n>Bride</legend>
+          <div class="form-row">
+            <label for="bride-date"><span data-i18n>Birth date</span>
+              <input id="bride-date" type="date" min="1900-01-01" required>
+            </label>
+            <label for="bride-time"><span data-i18n>Birth time</span>
+              <input id="bride-time" type="time" required>
+            </label>
+          </div>
+          <label class="check"><input id="bride-unknown" type="checkbox"> <span data-i18n>I don't know my birth time</span></label>
+          <label for="bride-city"><span data-i18n>Birthplace</span></label>
+          <div class="city-field">
+            <input id="bride-city" type="search" data-i18n-placeholder placeholder="Search for a city" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="bride-options" aria-describedby="bride-help" required>
+            <ul class="city-options" id="bride-options" role="listbox" data-i18n-label aria-label="Matching cities" hidden></ul>
+          </div>
+          <p class="field-help" id="bride-help" aria-live="polite"></p>
+        </fieldset>
+      </div>
+      <p id="match-error" class="form-error" role="alert" hidden></p>
+      <button class="button" type="submit" disabled><span data-i18n>Compare birth charts</span> <span aria-hidden="true">→</span></button>
+    </form>
+    <section id="match-result" class="match-result" aria-labelledby="match-result-title" hidden></section>
+    <details>
+      <summary data-i18n>How is the match calculated?</summary>
+      <p data-i18n>Tara Ved uses a North Indian Ashtakoota convention and the same Lahiri Moon positions as the Kundli calculator. When a birth time is unknown, it checks all relevant Moon placements across that local date. Different traditions can give different scores.</p>
+      <p data-i18n>The score describes a traditional astrological model. Birth details stay in this browser tab.</p>
+    </details>
+  </main>
+  <footer><div class="shell footer"><a class="wordmark" href="./"><span aria-hidden="true">✺</span> <span data-i18n>Tara Ved</span></a><p><span data-i18n>Kundli Matching</span></p></div></footer>
+  <script type="module" src="/src/match-page.js"></script>
+</body>
+</html>

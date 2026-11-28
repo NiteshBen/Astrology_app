@@ -1,6 +1,6 @@
 # Tara Ved
 
-Tara Ved is a mobile-friendly Vedic astrology website. Phase 1 provides a public Janam Kundli calculator, a South Indian D1 chart, and a table of graha placements. Phase 2 adds a public Today & Panchang page with city-local lunar and solar timings. The tools run in the browser without an account or a server that receives birth details.
+Tara Ved is a mobile-friendly Vedic astrology website. Phase 1 provides a public Janam Kundli calculator, a South Indian D1 chart, and a table of graha placements. Phase 2 adds a public Today & Panchang page with city-local lunar and solar timings. Phase 3 adds Kundli Matching with an eight-factor breakdown for two birth records. The tools run in the browser without an account or a server that receives birth details.
 
 ## Development
 
@@ -45,6 +45,16 @@ Both pages offer an English/Hindi toggle. The browser stores only the language p
 - Tithi changes at multiples of 12° of geocentric Moon–Sun elongation. The page shows the tithi at sunrise, the current tithi on the city's current date, and transitions during the selected date.
 - Sunrise and sunset use a standard unobstructed horizon at sea-level observer elevation. Rahu Kaal uses the customary weekday segment of eight equal daylight parts. Abhijit is the central fifteenth of daylight and is omitted on Wednesday. Brahma Muhurat runs from 96 to 48 minutes before sunrise.
 - Regional conventions and local terrain can produce different displayed timings. Polar days can lack sunrise or sunset. The page marks unavailable events and intervals.
+
+## Kundli Matching conventions
+
+Kundli Matching uses the same geocentric Lahiri Moon longitude as Kundli. The eight scores are Varna (1), Vashya (2), Tara (3), Yoni (4), Graha Maitri (5), Gana (6), Bhakoot (7) and Nadi (8). The groom and bride positions affect Varna, Vashya and Gana.
+
+- The North Indian pairing tables for Vashya, Yoni, Graha Maitri and Gana, and the Nakshatra assignments for Yoni and Gana, are cross-checked against [PyJHora's compatibility reference](https://github.com/naturalstupid/PyJHora/blob/12d4e78b90eacae811fad03bd5937efb42b54131/src/jhora/horoscope/match/compatibility.py). The application implements the scoring directly.
+- Varna uses water, fire, earth, then air in descending order. The groom’s rank must be equal to or higher than the bride’s. Tara counts inclusively in both directions and awards 1.5 per direction unless the remainder modulo nine is 3, 5 or 7.
+- Vashya uses the actual 15° split in Sagittarius and Capricorn. Bhakoot awards zero for 2–12, 5–9 and 6–8 sign distances. Nadi awards eight for different groups.
+- Unknown time uses the entire local civil date. The calculator evaluates each distinct combination of Moon sign, nakshatra and Vashya group, including changes at 0° of Aries. The total range comes from complete possible score combinations. Exact birth times that are skipped or repeated by local clock changes prompt the visitor to change the time or choose unknown time.
+- Different Ashtakoota conventions can give different scores. This implementation does not include exceptions to Nadi or Bhakoot, or assess Manglik status.
 
 ## GitHub Pages
 

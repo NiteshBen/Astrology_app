@@ -138,3 +138,46 @@ test('Hindi and English preserve chart and Panchang state and persist across pag
   expect(await page.evaluate(() => Object.keys(localStorage))).toEqual(['tara-ved-language'])
   await expectPageFits(page)
 })
+
+test('Kundli Matching shows factor points, translated results, and unknown-time ranges', async ({ page, isMobile }) => {
+  await page.goto('./')
+  await page.getByRole('link', { name: 'Matching', exact: true }).click()
+  await expect(page.getByRole('heading', { name: 'Kundli Matching', exact: true })).toBeVisible()
+  const groom = page.getByRole('group', { name: 'Groom', exact: true })
+  const bride = page.getByRole('group', { name: 'Bride', exact: true })
+  const submit = page.getByRole('button', { name: 'Compare birth charts' })
+  await submit.click()
+  await expect(page.getByRole('alert')).toHaveText('Groom: Enter your birth date.')
+
+  for (const [group, date] of [[groom, '1990-06-15'], [bride, '1992-08-21']]) {
+    await group.getByLabel('Birth date').fill(date)
+    await group.getByLabel('Birth time', { exact: true }).fill('09:00')
+    await chooseCity(group, 'New Delhi', 'New Delhi, Delhi, India', !isMobile)
+  }
+
+  await submit.click()
+  await expect(page.getByRole('heading', { name: 'Matching result' })).toBeFocused()
+  await expect(page.locator('.score-number')).toHaveText('30 / 36')
+  await expect(page.locator('.match-factors strong')).toHaveText([
+    '0 / 1', '0.5 / 2', '1.5 / 3', '2 / 4', '5 / 5', '6 / 6', '7 / 7', '8 / 8',
+  ])
+  await expect(page.locator('.match-summary')).toContainText('Aquarius · Shatabhisha')
+  await expect(page.locator('.match-summary')).toContainText('Taurus · Krittika')
+  await expectPageFits(page)
+
+  await groom.getByLabel("I don't know my birth time").check()
+  await expect(groom.getByLabel('Birth time', { exact: true })).toBeDisabled()
+  await expect(page.getByRole('heading', { name: 'Matching result' })).toHaveCount(0)
+  await submit.click()
+  await expect(page.locator('.score-number')).toHaveText('23–30 / 36')
+  await expect(page.locator('.factor-variable')).toHaveCount(2)
+
+  await page.getByRole('button', { name: 'हिन्दी' }).click()
+  await expect(page.getByRole('heading', { name: 'मिलान का परिणाम' })).toBeVisible()
+  await expect(page.locator('.score-number')).toHaveText('23–30 / 36')
+  await expect(page.getByRole('heading', { name: 'ग्रह मैत्री' })).toBeVisible()
+  await expect(page.locator('.match-summary')).toContainText('कुंभ · पूर्व भाद्रपद')
+  await expect(page.getByRole('group', { name: 'वधू', exact: true }).getByLabel('जन्म तिथि')).toHaveValue('1992-08-21')
+  expect(await page.evaluate(() => Object.keys(localStorage))).toEqual(['tara-ved-language'])
+  await expectPageFits(page)
+})
