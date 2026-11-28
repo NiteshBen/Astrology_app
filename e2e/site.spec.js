@@ -181,3 +181,17 @@ test('Kundli Matching shows factor points, translated results, and unknown-time 
   expect(await page.evaluate(() => Object.keys(localStorage))).toEqual(['tara-ved-language'])
   await expectPageFits(page)
 })
+
+test('the account page is bilingual and public tools stay available to guests', async ({ page }) => {
+  await page.goto('./')
+  await page.getByRole('link', { name: 'Account' }).click()
+  await expect(page.getByRole('heading', { name: 'Your account' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Sign in', exact: true }).or(
+    page.getByRole('heading', { name: 'Sign-in is unavailable' }),
+  )).toBeVisible()
+  await page.getByRole('button', { name: 'हिन्दी' }).click()
+  await expect(page.getByRole('heading', { name: 'आपका खाता' })).toBeVisible()
+  await expectPageFits(page)
+  await page.getByRole('link', { name: 'कुंडली पर जाएं' }).click()
+  await expect(page.getByLabel('जन्म तिथि')).toBeVisible()
+})

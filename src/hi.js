@@ -247,5 +247,22 @@ export default {
   "Rakshasa": "राक्षस",
   "Adi": "आदि",
   "Madhya": "मध्य",
-  "Antya": "अंत्य"
+  "Antya": "अंत्य",
+  "Account": "खाता",
+  "Account — Tara Ved": "खाता — तारा वेद",
+  "Your account": "आपका खाता",
+  "Sign in to Tara Ved with your Google account.": "अपने Google खाते से तारा वेद में साइन इन करें।",
+  "Checking sign-in": "साइन-इन की जाँच हो रही है",
+  "Sign in": "साइन इन करें",
+  "Signed in": "साइन इन हो गया",
+  "Use your Google account to sign in to Tara Ved.": "तारा वेद में साइन इन करने के लिए अपना Google खाता इस्तेमाल करें।",
+  "Continue with Google": "Google से जारी रखें",
+  "Sign out": "साइन आउट करें",
+  "Sign-in is unavailable": "साइन-इन उपलब्ध नहीं है",
+  "You can still use Kundli, Panchang and Matching as a guest.": "आप अतिथि के रूप में कुंडली, पंचांग और मिलान का उपयोग कर सकते हैं।",
+  "Continue to Kundli": "कुंडली पर जाएं",
+  "Allow pop-ups for Tara Ved and try again.": "तारा वेद के लिए पॉप-अप की अनुमति दें और फिर से कोशिश करें।",
+  "Check your connection and try again.": "अपना इंटरनेट कनेक्शन जाँचें और फिर से कोशिश करें।",
+  "Google sign-in failed. Please try again.": "Google से साइन-इन नहीं हो सका। कृपया फिर से कोशिश करें।",
+  "Sign-out failed. Please try again.": "साइन-आउट नहीं हो सका। कृपया फिर से कोशिश करें।"
 }
