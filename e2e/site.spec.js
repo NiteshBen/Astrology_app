@@ -181,3 +181,18 @@ test('Kundli Matching shows factor points, translated results, and unknown-time 
   expect(await page.evaluate(() => Object.keys(localStorage))).toEqual(['tara-ved-language'])
   await expectPageFits(page)
 })
+
+test('Kundli validates today in the selected birthplace across midnight', async ({ page }) => {
+  await page.goto('./')
+  const date = page.getByLabel('Birth date')
+  await date.fill('2024-03-10')
+  await page.getByLabel("I don't know my birth time").check()
+  await chooseCity(page, 'New York', 'New York, United States of America')
+  await expect(date).toHaveAttribute('max', '2024-03-09')
+  await page.getByRole('button', { name: 'Generate birth chart' }).click()
+  await expect(page.getByRole('alert')).toHaveText('Choose a birth date from 1900 through today.')
+  await chooseCity(page, 'New Delhi', 'New Delhi, Delhi, India')
+  await expect(date).toHaveAttribute('max', '2024-03-10')
+  await page.getByRole('button', { name: 'Generate birth chart' }).click()
+  await expect(page.getByRole('heading', { name: 'Your birth chart', exact: true })).toBeVisible()
+})

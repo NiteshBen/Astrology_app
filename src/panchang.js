@@ -53,7 +53,13 @@ export function calculatePanchang(date, city, now = new Date()) {
   }
   const sunrise = sunEvent(1)
   const sunset = sunEvent(-1)
-  const daytime = sunrise && sunset ? sunset - sunrise : 0
+  // The sunset on the civil date can precede sunrise at high latitudes.
+  let daylightEnd = sunset
+  if (sunrise && (!sunset || sunset < sunrise)) {
+    const nextDayEnd = day.add({ days: 2 }).toZonedDateTime(city.timezone).epochMilliseconds
+    daylightEnd = SearchRiseSet(Body.Sun, observer, -1, sunrise, (nextDayEnd - sunrise) / 86400000)?.date
+  }
+  const daytime = sunrise && daylightEnd ? daylightEnd - sunrise : 0
   const windows = {
     rahu: null,
     abhijit: null,
