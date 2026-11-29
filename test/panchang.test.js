@@ -51,3 +51,14 @@ test('handles a polar day and a civil date skipped by a time-zone change', () =>
   assert.deepEqual(result.windows, { rahu: null, abhijit: null, brahma: null })
   assert.throws(() => calculatePanchang('2011-12-30', { lat: -13.83, lng: -171.77, timezone: 'Pacific/Apia' }), /skipped/)
 })
+
+test('Reykjavík daylight windows use the sunset following sunrise across midnight', () => {
+  const city = { lat: 64.1466, lng: -21.9426, timezone: 'Atlantic/Reykjavik' }
+  const monday = calculatePanchang('2025-06-16', city)
+  const tuesday = calculatePanchang('2025-06-17', city)
+  assert.ok(monday.sunset < monday.sunrise)
+  const daylight = tuesday.sunset - monday.sunrise
+  assert.ok(daylight > 20 * 3600000 && daylight < 24 * 3600000)
+  assert.ok(Math.abs(monday.windows.rahu[0] - monday.sunrise - daylight / 8) < 1000)
+  assert.ok(Math.abs(monday.windows.abhijit[1] - monday.sunrise - daylight * 8 / 15) < 1000)
+})

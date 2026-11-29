@@ -1,5 +1,6 @@
 import { locale, setupLanguage, t } from './language.js'
 import { setupCityPicker } from './city-picker.js'
+import { localDate } from './panchang.js'
 import './style.css'
 import { calculateChart, degreesInSign, glyphs, signs } from './chart.js'
 
@@ -12,9 +13,14 @@ const list = document.querySelector('#city-options')
 const cityHelp = document.querySelector('#city-help')
 const error = document.querySelector('#form-error')
 const result = document.querySelector('#result')
-const today = new Date()
-date.max = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`
-const cityPicker = setupCityPicker({ cityInput, list, cityHelp })
+const browserZone = Intl.DateTimeFormat().resolvedOptions().timeZone
+function setMaxDate(city) {
+  date.max = localDate(city?.timezone ?? browserZone)
+}
+const cityPicker = setupCityPicker({
+  cityInput, list, cityHelp, onSelect: setMaxDate, onEdit: () => setMaxDate(),
+})
+setMaxDate()
 
 let errorMessage = ''
 let currentChart
@@ -90,6 +96,7 @@ form.addEventListener('input', () => {
 
 form.addEventListener('submit', (event) => {
   event.preventDefault()
+  setMaxDate(cityPicker.selected)
   if (!date.value || !date.validity.valid) {
     showError(date.value ? 'Choose a birth date from 1900 through today.' : 'Enter your birth date.')
     date.focus()
