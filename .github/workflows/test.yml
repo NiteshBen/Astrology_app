@@ -41,7 +41,7 @@ jobs:
           if-no-files-found: ignore
 
   auth:
-    name: Google sign-in emulator
+    name: Email and SMS authentication emulator
     if: github.event_name != 'workflow_run'
     runs-on: ubuntu-24.04
     timeout-minutes: 12
@@ -54,6 +54,10 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps chromium
       - run: npm run test:auth
+      - name: Verify email-only configuration
+        run: npm run test:auth -- --grep 'password recovery'
+        env:
+          TARA_TEST_SMS_ENABLED: 'false'
       - uses: actions/upload-artifact@v4
         if: failure()
         with:

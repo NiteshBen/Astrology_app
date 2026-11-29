@@ -1,4 +1,7 @@
 export default {
+  "Reset password": "पासवर्ड रीसेट करें",
+  "If this address has an account, check your inbox for a password reset link.": "यदि इस ईमेल पते से खाता बना है, तो पासवर्ड रीसेट करने के लिंक के लिए अपना इनबॉक्स देखें।",
+  "Could not request a reset email. Please try again.": "पासवर्ड रीसेट का अनुरोध नहीं हो सका। कृपया फिर कोशिश करें।",
   "Main navigation": "मुख्य नेविगेशन",
   "Today": "आज",
   "& Panchang": "और पंचांग",

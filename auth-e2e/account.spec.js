@@ -39,3 +39,30 @@ test('phone verification rejects a wrong code and restores the verified session'
   await page.getByRole('button', { name: 'साइन आउट करें' }).click()
   await expect(page.getByLabel('देश कोड सहित मोबाइल नंबर')).toBeVisible()
 })
+
+test('password recovery issues a usable reset link without requiring a password', async ({ page, request }, info) => {
+  const email = `reset-${info.project.name}-${Date.now()}@example.test`
+  await page.goto('./account.html')
+  await expect(page.locator('#email')).toBeVisible()
+  if (process.env.TARA_TEST_SMS_ENABLED === 'false') await expect(page.locator('#phone-form')).toBeHidden()
+  await page.locator('#email').fill(email)
+  await page.locator('#password').fill('Temporary123!')
+  await page.getByRole('button', { name: 'Create account' }).click()
+  await page.getByRole('button', { name: 'Sign out' }).click()
+  await page.locator('#email').fill(email)
+  await page.getByRole('button', { name: 'Reset password' }).click()
+  await expect(page.getByRole('status')).toContainText('check your inbox')
+  const api = 'http://127.0.0.1:9099'
+  const response = await request.get(api + '/emulator/v1/projects/demo-tara-ved/oobCodes')
+  const { oobCodes } = await response.json()
+  const code = oobCodes.find(item => item.email === email && item.requestType === 'PASSWORD_RESET')
+  expect(code).toBeTruthy()
+  const password = 'Recovered123!'
+  const reset = await request.post(api + '/identitytoolkit.googleapis.com/v1/accounts:resetPassword?key=demo-api-key', {
+    data: { oobCode: code.oobCode, newPassword: password },
+  })
+  expect(reset.ok()).toBeTruthy()
+  await page.locator('#password').fill(password)
+  await page.getByRole('button', { name: 'Sign in with email' }).click()
+  await expect(page.locator('#account-email')).toHaveText(email)
+})

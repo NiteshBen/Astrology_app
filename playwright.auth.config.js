@@ -34,6 +34,7 @@ export default defineConfig({
         VITE_FIREBASE_AUTH_DOMAIN: 'demo-tara-ved.firebaseapp.com',
         VITE_FIREBASE_PROJECT_ID: 'demo-tara-ved',
         VITE_FIREBASE_APP_ID: '1:111111111:web:demo',
+        VITE_FIREBASE_SMS_ENABLED: process.env.TARA_TEST_SMS_ENABLED ?? 'true',
         VITE_AUTH_EMULATOR_URL: emulator,
       },
     },

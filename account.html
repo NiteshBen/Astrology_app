@@ -35,8 +35,10 @@
           <label><span data-i18n>Password</span><input id="password" type="password" autocomplete="current-password" required></label>
           <div><button class="button" type="submit" data-i18n>Sign in with email</button>
           <button class="button" type="submit" value="register" data-i18n>Create account</button></div>
+          <button id="reset-password" type="button" data-i18n>Reset password</button>
+          <p id="reset-status" role="status" hidden data-i18n>If this address has an account, check your inbox for a password reset link.</p>
         </form>
-        <form id="phone-form">
+        <form id="phone-form" hidden>
           <label><span data-i18n>Mobile number with country code</span><input id="phone" type="tel" autocomplete="tel" placeholder="+919876543210" required></label>
           <p data-i18n>By requesting a code, you agree that Google may store and use your number to prevent abuse. SMS rates may apply.</p>
           <div id="captcha"></div>

@@ -7,6 +7,8 @@ const config = {
   projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID,
   appId: import.meta.env.VITE_FIREBASE_APP_ID,
 }
+const smsEnabled = import.meta.env.VITE_FIREBASE_SMS_ENABLED === 'true'
+const resetStatus = document.querySelector('#reset-status')
 const emulatorUrl = import.meta.env.VITE_AUTH_EMULATOR_URL
 const card = document.querySelector('.account-card')
 const panels = Object.fromEntries(['loading', 'guest', 'session', 'unavailable'].map((state) => [
@@ -59,11 +61,12 @@ async function start() {
       confirmation = null
       codeForm.reset()
       codeForm.hidden = true
-      phoneForm.hidden = false
+      phoneForm.hidden = !smsEnabled
     }
 
     function renderUser(user, focus = false) {
       document.querySelector('#account-email').textContent = user?.email || user?.phoneNumber || ''
+      resetStatus.hidden = true
       emailForm.reset()
       phoneForm.reset()
       resetPhone()
@@ -80,6 +83,7 @@ async function start() {
       const controls = card.querySelectorAll('button, input')
       controls.forEach(control => { control.disabled = true })
       card.setAttribute('aria-busy', 'true')
+      resetStatus.hidden = true
       auth.languageCode = language
       showError()
       try {
@@ -109,8 +113,23 @@ async function start() {
       }, register ? 'Could not create the account. Check your email and password.' : 'Check your email and password and try again.')
     })
 
+    document.querySelector('#reset-password').addEventListener('click', () => {
+      const email = emailForm.elements.email
+      if (!email.reportValidity()) return
+      run(async () => {
+        try {
+          await firebase.sendPasswordResetEmail(auth, email.value.trim())
+        } catch (error) {
+          if (error.code !== 'auth/user-not-found') throw error
+        }
+        resetStatus.hidden = false
+      }, 'Could not request a reset email. Please try again.')
+    })
+    emailForm.elements.email.addEventListener('input', () => { resetStatus.hidden = true })
+
     phoneForm.addEventListener('submit', event => {
       event.preventDefault()
+      if (!smsEnabled) return
       const number = phoneForm.elements.phone.value.trim().replace(/[ ()-]/g, '')
       if (!/^\+[1-9]\d{6,14}$/.test(number)) {
         showError('Enter the country code starting with + and the mobile number.')
