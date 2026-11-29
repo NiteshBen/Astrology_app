@@ -2,6 +2,8 @@
 
 Grahmitr is a mobile-friendly Vedic astrology website. Phase 1 provides a public Janam Kundli calculator, a South Indian D1 chart, and a table of graha placements. Phase 2 adds a public Today & Panchang page with city-local lunar and solar timings. Phase 3 adds Kundli Matching with an eight-factor breakdown for two birth records. The tools run in the browser without an account or a server that receives birth details.
 
+The English brand is **Grahmitr** and the Hindi brand is **ग्रह मित्र**. See the [seven-phase implementation roadmap](docs/Grahmitr-Roadmap.pdf) for milestones, acceptance checks and release status.
+
 ## Development
 
 Use Node.js 24 and npm.
@@ -64,7 +66,7 @@ The matching accuracy tests use synthetic birth records. Their fixed reference v
 
 The Account page uses Firebase Authentication for email/password accounts and mobile sign-in with a one-time SMS code, restore the browser session and sign out. Kundli, Panchang and Matching are available to guests. This step adds authentication only. The site does not save birth profiles to Firebase.
 
-1. In the Firebase console, create or select a project, register a **Web app**, and enable **Email/Password** and **Phone** under **Authentication → Sign-in method**. For real SMS delivery, Firebase requires the Blaze billing plan and an SMS region policy allowing the intended destinations. Email/password can run on Spark. Use the local emulator for phone testing without charges.
+1. In the Firebase console, create or select a project, use **Grahmitr** as the project display name, register a **Web app** named **Grahmitr Web**, and enable **Email/Password** and **Phone** under **Authentication → Sign-in method**. For real SMS delivery, Firebase requires the Blaze billing plan and an SMS region policy allowing the intended destinations. Email/password can run on Spark. Use the local emulator for phone testing without charges.
 2. Under **Authentication → Settings → Authorized domains**, add `niteshben.github.io` for GitHub Pages and `localhost` if using the real provider in development.
 3. Copy the Firebase Web app's `apiKey`, `authDomain`, `projectId` and `appId` into the corresponding variables in [`.env.example`](.env.example). For local development put the populated values in `.env.local`. For GitHub Pages add those four names and values as **repository variables** under **Settings → Secrets and variables → Actions → Variables**, then rebuild through **Deploy GitHub Pages**.
 4. Open the deployed Account page and test email registration, sign-out and returning email sign-in. Test phone verification using a Firebase fictional number before testing real SMS delivery.
