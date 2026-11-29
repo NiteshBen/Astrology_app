@@ -2,6 +2,8 @@
 
 Grahmitr is a mobile-friendly Vedic astrology website. Phase 1 provides a public Janam Kundli calculator, a South Indian D1 chart, and a table of graha placements. Phase 2 adds a public Today & Panchang page with city-local lunar and solar timings. Phase 3 adds Kundli Matching with an eight-factor breakdown for two birth records. The tools run in the browser without an account or a server that receives birth details.
 
+The English brand is **Grahmitr** and the Hindi brand is **ग्रह मित्र**. See the [seven-phase implementation roadmap](docs/Grahmitr-Roadmap.pdf) for milestones, acceptance checks and release status.
+
 ## Development
 
 Use Node.js 24 and npm.
