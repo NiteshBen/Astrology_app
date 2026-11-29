@@ -12,7 +12,9 @@ const card = document.querySelector('.account-card')
 const panels = Object.fromEntries(['loading', 'guest', 'session', 'unavailable'].map((state) => [
   state, document.querySelector(`#account-${state}`),
 ]))
-const signIn = document.querySelector('#sign-in')
+const emailForm = document.querySelector('#email-form')
+const phoneForm = document.querySelector('#phone-form')
+const codeForm = document.querySelector('#code-form')
 const signOut = document.querySelector('#sign-out')
 const notice = document.querySelector('#account-error')
 let message = ''
@@ -49,52 +51,100 @@ async function start() {
     const [{ initializeApp }, firebase] = await Promise.all([import('firebase/app'), import('firebase/auth')])
     const auth = firebase.getAuth(initializeApp(config))
     if (endpoint) firebase.connectAuthEmulator(auth, endpoint.href, { disableWarnings: true })
-    const google = new firebase.GoogleAuthProvider()
+    if (endpoint) auth.settings.appVerificationDisabledForTesting = true
     let busy = false
-    let user = null
+    let confirmation = null
 
-    function renderUser(focus) {
-      document.querySelector('#account-name').textContent = user?.displayName || ''
-      document.querySelector('#account-email').textContent = user?.email || ''
+    function resetPhone() {
+      confirmation = null
+      codeForm.reset()
+      codeForm.hidden = true
+      phoneForm.hidden = false
+    }
+
+    function renderUser(user, focus = false) {
+      document.querySelector('#account-email').textContent = user?.email || user?.phoneNumber || ''
+      emailForm.reset()
+      phoneForm.reset()
+      resetPhone()
       showPanel(user ? 'session' : 'guest', focus)
     }
 
-    firebase.onAuthStateChanged(auth, (session) => {
-      user = session
-      if (!busy) renderUser(false)
+    firebase.onAuthStateChanged(auth, (user) => {
+      if (!busy) renderUser(user)
     })
 
     async function run(action, fallback) {
       if (busy) return
       busy = true
-      signIn.disabled = true
-      signOut.disabled = true
+      const controls = card.querySelectorAll('button, input')
+      controls.forEach(control => { control.disabled = true })
       card.setAttribute('aria-busy', 'true')
+      auth.languageCode = language
       showError()
-
       try {
-        user = await action()
-        renderUser(true)
+        await action()
       } catch (error) {
-        if (error.code === 'auth/popup-closed-by-user' || error.code === 'auth/cancelled-popup-request') return
-        if (error.code === 'auth/popup-blocked') showError('Allow pop-ups for Tara Ved and try again.')
-        else if (error.code === 'auth/network-request-failed') showError('Check your connection and try again.')
-        else showError(fallback)
+        const errors = {
+          'auth/network-request-failed': 'Check your connection and try again.',
+          'auth/too-many-requests': 'Too many attempts. Try again later.',
+          'auth/weak-password': 'Choose a stronger password of at least six characters.',
+          'auth/invalid-phone-number': 'Enter the country code starting with + and the mobile number.',
+        }
+        showError(errors[error.code] || fallback)
       } finally {
         busy = false
-        signIn.disabled = false
-        signOut.disabled = false
+        controls.forEach(control => { control.disabled = false })
         card.setAttribute('aria-busy', 'false')
       }
     }
 
-    signIn.addEventListener('click', () => {
-      auth.languageCode = language
-      run(async () => (await firebase.signInWithPopup(auth, google)).user, 'Google sign-in failed. Please try again.')
+    emailForm.addEventListener('submit', event => {
+      event.preventDefault()
+      const register = event.submitter?.value === 'register'
+      const authenticate = register ? firebase.createUserWithEmailAndPassword : firebase.signInWithEmailAndPassword
+      run(async () => {
+        const credential = await authenticate(auth, emailForm.elements.email.value.trim(), emailForm.elements.password.value)
+        renderUser(credential.user, true)
+      }, register ? 'Could not create the account. Check your email and password.' : 'Check your email and password and try again.')
+    })
+
+    phoneForm.addEventListener('submit', event => {
+      event.preventDefault()
+      const number = phoneForm.elements.phone.value.trim().replace(/[ ()-]/g, '')
+      if (!/^\+[1-9]\d{6,14}$/.test(number)) {
+        showError('Enter the country code starting with + and the mobile number.')
+        return
+      }
+      run(async () => {
+        const verifier = new firebase.RecaptchaVerifier(auth, 'captcha', { size: 'invisible' })
+        try {
+          confirmation = await firebase.signInWithPhoneNumber(auth, number, verifier)
+          phoneForm.hidden = true
+          codeForm.hidden = false
+        } finally {
+          verifier.clear()
+          document.querySelector('#captcha').replaceChildren()
+        }
+      }, 'Could not send the code. Please try again later.').then(() => {
+        if (!codeForm.hidden) codeForm.elements.code.focus()
+      })
+    })
+
+    codeForm.addEventListener('submit', event => {
+      event.preventDefault()
+      if (!confirmation) return
+      run(async () => renderUser((await confirmation.confirm(codeForm.elements.code.value)).user, true),
+        'Check the code or request a new one.')
+    })
+    document.querySelector('#change-number').addEventListener('click', () => {
+      resetPhone()
+      showError()
+      phoneForm.elements.phone.focus()
     })
     signOut.addEventListener('click', () => run(async () => {
       await firebase.signOut(auth)
-      return null
+      renderUser(null, true)
     }, 'Sign-out failed. Please try again.'))
   } catch {
     showPanel('unavailable')

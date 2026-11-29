@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0b1221">
-  <meta data-i18n-content name="description" content="Sign in to Tara Ved with your Google account.">
+  <meta data-i18n-content name="description" content="Sign in to Tara Ved with your email or mobile number.">
   <title data-i18n>Account — Tara Ved</title>
 </head>
 <body>
@@ -30,8 +30,23 @@
       </div>
       <div id="account-guest" hidden>
         <h2 id="account-guest-title" data-i18n>Sign in</h2>
-        <p data-i18n>Use your Google account to sign in to Tara Ved.</p>
-        <button id="sign-in" class="button" type="button" data-i18n>Continue with Google</button>
+        <form id="email-form">
+          <label><span data-i18n>Email address</span><input id="email" type="email" autocomplete="username" required></label>
+          <label><span data-i18n>Password</span><input id="password" type="password" autocomplete="current-password" required></label>
+          <div><button class="button" type="submit" data-i18n>Sign in with email</button>
+          <button class="button" type="submit" value="register" data-i18n>Create account</button></div>
+        </form>
+        <form id="phone-form">
+          <label><span data-i18n>Mobile number with country code</span><input id="phone" type="tel" autocomplete="tel" placeholder="+919876543210" required></label>
+          <p data-i18n>By requesting a code, you agree that Google may store and use your number to prevent abuse. SMS rates may apply.</p>
+          <div id="captcha"></div>
+          <button class="button" type="submit" data-i18n>Send SMS code</button>
+        </form>
+        <form id="code-form" hidden>
+          <label><span data-i18n>Six-digit SMS code</span><input id="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required></label>
+          <button class="button" type="submit" data-i18n>Verify code</button>
+          <button id="change-number" type="button" data-i18n>Change number or request another code</button>
+        </form>
       </div>
       <div id="account-session" hidden>
         <h2 id="account-session-title" data-i18n>Signed in</h2>

@@ -60,14 +60,14 @@ Kundli Matching uses the same geocentric Lahiri Moon longitude as Kundli. The ei
 
 The matching accuracy tests use synthetic birth records. Their fixed reference values were generated with Swiss Ephemeris 2.10.03 in Lahiri sidereal mode, Moshier lunar positions, and Python's IANA time-zone conversion. The score fixture uses the reference pairing tables and the conventions above. It tests five boundaries on both sides and checks unknown-time ranges against every UTC minute on the selected local dates, including 23- and 25-hour days. The exact-position assertions allow a 0.01° difference for these cases.
 
-## Google sign-in
+## Email and mobile sign-in
 
-The Account page uses Firebase Authentication to sign in with Google, restore the browser session and sign out. Kundli, Panchang and Matching are available to guests. This step adds authentication only. The site does not save birth profiles to Firebase.
+The Account page uses Firebase Authentication for email/password accounts and mobile sign-in with a one-time SMS code, restore the browser session and sign out. Kundli, Panchang and Matching are available to guests. This step adds authentication only. The site does not save birth profiles to Firebase.
 
-1. In the Firebase console, create or select a project, register a **Web app**, and enable **Google** under **Authentication → Sign-in method**. Select a project support email when prompted.
+1. In the Firebase console, create or select a project, register a **Web app**, and enable **Email/Password** and **Phone** under **Authentication → Sign-in method**. For real SMS delivery, Firebase requires the Blaze billing plan and an SMS region policy allowing the intended destinations. Email/password can run on Spark. Use the local emulator for phone testing without charges.
 2. Under **Authentication → Settings → Authorized domains**, add `niteshben.github.io` for GitHub Pages and `localhost` if using the real provider in development.
 3. Copy the Firebase Web app's `apiKey`, `authDomain`, `projectId` and `appId` into the corresponding variables in [`.env.example`](.env.example). For local development put the populated values in `.env.local`. For GitHub Pages add those four names and values as **repository variables** under **Settings → Secrets and variables → Actions → Variables**, then rebuild through **Deploy GitHub Pages**.
-4. Open the deployed Account page and complete a Google sign-in and sign-out with a test account.
+4. Open the deployed Account page and test email registration, sign-out and returning email sign-in. Test phone verification using a Firebase fictional number before testing real SMS delivery.
 
 These four identifiers are part of Firebase’s public web configuration. Keep provider client secrets and service account credentials in the provider console or a secure server. If a required value is missing, the Account page shows an unavailable message and the public calculators remain available.
 
@@ -76,3 +76,7 @@ Test the complete sign-in flow locally with `npm run test:auth` after installing
 ## GitHub Pages
 
 In the repository's **Settings → Pages**, choose **GitHub Actions** as the source. The `Deploy GitHub Pages` workflow runs the calculation tests before building and publishing the site on pushes to `main`. If Pages was enabled after the push, dispatch the workflow from the Actions tab.
+
+## Final phase checklist
+
+- [ ] When all seven project phases are complete, remind the project owner to add Google sign-in.
