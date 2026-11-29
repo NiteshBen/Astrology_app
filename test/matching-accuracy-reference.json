@@ -1,5 +1,5 @@
 {
-  "reference": "Swiss Ephemeris 2.10.03 Moshier geocentric Moon, Lahiri sidereal mode, Python zoneinfo. Scores use the documented Tara Ved convention and the independent PyJHora reference tables. Unknown days were sampled at every UTC minute within their local-day boundaries.",
+  "reference": "Swiss Ephemeris 2.10.03 Moshier geocentric Moon, Lahiri sidereal mode, Python zoneinfo. Scores use the documented Grahmitr convention and the independent PyJHora reference tables. Unknown days were sampled at every UTC minute within their local-day boundaries.",
   "exact": [
     {
       "label": "historical Indian local mean time",

@@ -31,7 +31,7 @@ test('Kundli validates inputs and renders a complete birth chart', async ({ page
   const pageErrors = []
   page.on('pageerror', (error) => pageErrors.push(error.message))
   await page.goto('./')
-  await expect(page).toHaveTitle('Tara Ved — Vedic Birth Chart')
+  await expect(page).toHaveTitle('Grahmitr — Vedic Birth Chart')
   await page.getByRole('link', { name: 'Create my Kundli' }).click()
   const submit = page.getByRole('button', { name: 'Generate birth chart' })
   await submit.click()

@@ -1,6 +1,6 @@
-# Tara Ved
+# Grahmitr
 
-Tara Ved is a mobile-friendly Vedic astrology website. Phase 1 provides a public Janam Kundli calculator, a South Indian D1 chart, and a table of graha placements. Phase 2 adds a public Today & Panchang page with city-local lunar and solar timings. Phase 3 adds Kundli Matching with an eight-factor breakdown for two birth records. The tools run in the browser without an account or a server that receives birth details.
+Grahmitr is a mobile-friendly Vedic astrology website. Phase 1 provides a public Janam Kundli calculator, a South Indian D1 chart, and a table of graha placements. Phase 2 adds a public Today & Panchang page with city-local lunar and solar timings. Phase 3 adds Kundli Matching with an eight-factor breakdown for two birth records. The tools run in the browser without an account or a server that receives birth details.
 
 ## Development
 
