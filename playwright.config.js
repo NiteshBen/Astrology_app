@@ -1,6 +1,8 @@
 import { defineConfig, devices } from '@playwright/test'
 
 const chromiumPath = process.env.TARA_CHROMIUM_PATH
+const previewDist = process.env.TARA_PREVIEW_DIST === 'true'
+const previewURL = 'http://127.0.0.1:4318/Astrology_app/'
 const liveUrl = process.env.TARA_SITE_URL
 const profiles = [
   { name: 'chromium', use: devices['Desktop Chrome'] },
@@ -13,7 +15,9 @@ const profiles = [
     use: { ...devices['Pixel 7'], viewport: { width: 320, height: 760 } },
   },
 ]
-const environments = liveUrl
+const environments = previewDist
+  ? [{ name: 'artifact', baseURL: previewURL }]
+  : liveUrl
   ? [{ name: 'live', baseURL: new URL(liveUrl.replace(/\/?$/, '/')).href }]
   : [
       { name: 'dev', baseURL: 'http://127.0.0.1:4317/' },
@@ -36,7 +40,10 @@ export default defineConfig({
       ...(chromiumPath ? { launchOptions: { executablePath: chromiumPath } } : {}),
     },
   }))),
-  webServer: liveUrl ? undefined : [
+  webServer: previewDist ? {
+    command: 'npm run preview -- --host 127.0.0.1 --port 4318 --strictPort --bypass-lock --base /Astrology_app/',
+    url: previewURL,
+  } : liveUrl ? undefined : [
     {
       command: 'npm run dev -- --host 127.0.0.1 --port 4317 --strictPort --bypass-lock',
       url: environments[0].baseURL,

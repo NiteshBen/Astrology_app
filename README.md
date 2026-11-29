@@ -77,7 +77,7 @@ Test the complete sign-in flow locally with `npm run test:auth` after installing
 
 ## GitHub Pages
 
-In the repository's **Settings → Pages**, choose **GitHub Actions** as the source. The `Deploy GitHub Pages` workflow runs the calculation tests before building and publishing the site on pushes to `main`. If Pages was enabled after the push, dispatch the workflow from the Actions tab.
+In the repository's **Settings → Pages**, choose **GitHub Actions** as the source. The `Deploy GitHub Pages` workflow runs the calculation tests, builds the site, and tests that exact artifact in Chromium, Firefox and WebKit before publishing on pushes to `main`. If Pages was enabled after the push, dispatch the workflow from the Actions tab.
 
 ## Final phase checklist
 

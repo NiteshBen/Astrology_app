@@ -1,6 +1,7 @@
 import { t } from './language.js'
 
-let cityLookup
+import loadCities from 'virtual:grahmitr-city-index'
+import { cityBucket } from './city-bucket.js'
 
 export function setupCityPicker({ cityInput, list, cityHelp, onSelect = () => {}, onEdit = () => {} }) {
   let selectedCity
@@ -37,10 +38,10 @@ export function setupCityPicker({ cityInput, list, cityHelp, onSelect = () => {}
     closeCities()
     if (query.length < 2) return
     try {
-      cityLookup ??= import('city-timezones')
-      const { default: { cityMapping } } = await cityLookup
-      if (cityInput.value.trim().normalize() !== query || selectedCity || document.activeElement !== cityInput) return
       const needle = query.split(',')[0].trim().toLowerCase()
+      if (!needle) return
+      const { default: cityMapping } = await loadCities[cityBucket(needle)]()
+      if (cityInput.value.trim().normalize() !== query || selectedCity || document.activeElement !== cityInput) return
       matches = cityMapping
         .filter(({ city, city_ascii }) => [city, city_ascii, t(city)].some((name) => name?.toLowerCase().startsWith(needle)))
         .sort((a, b) => Number([b.city, t(b.city)].some((name) => name.toLowerCase() === needle)) - Number([a.city, t(a.city)].some((name) => name.toLowerCase() === needle)) || b.pop - a.pop)
@@ -60,7 +61,6 @@ export function setupCityPicker({ cityInput, list, cityHelp, onSelect = () => {}
       list.hidden = matches.length === 0
       cityInput.setAttribute('aria-expanded', String(!list.hidden))
     } catch {
-      cityLookup = undefined
       showHelp('City search could not load. Try typing the city again.')
     }
   }

@@ -29,6 +29,11 @@ jobs:
           VITE_FIREBASE_AUTH_DOMAIN: ${{ vars.VITE_FIREBASE_AUTH_DOMAIN }}
           VITE_FIREBASE_PROJECT_ID: ${{ vars.VITE_FIREBASE_PROJECT_ID }}
           VITE_FIREBASE_APP_ID: ${{ vars.VITE_FIREBASE_APP_ID }}
+      - run: npx playwright install --with-deps chromium firefox webkit
+      - name: Test the Pages artifact before publishing
+        run: npm run test:browser
+        env:
+          TARA_PREVIEW_DIST: 'true'
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
