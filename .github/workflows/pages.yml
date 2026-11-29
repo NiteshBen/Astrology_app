@@ -24,6 +24,11 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
+      - run: npx playwright install --with-deps chromium firefox webkit
+      - name: Test the Pages artifact before publishing
+        run: npm run test:browser
+        env:
+          TARA_PREVIEW_DIST: 'true'
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
