@@ -228,6 +228,8 @@ test('demo profile opens its Kundli in Hindi and signs out of this tab', async (
   await page.getByRole('button', { name: 'हिन्दी' }).click()
   await page.getByRole('link', { name: 'नमूना कुंडली खोलें' }).click()
   await expect(page.locator('#birth-summary')).toContainText('Asia/Kolkata')
+  await expect(page.locator('#weekly-output article')).toHaveCount(2)
+  await expect(page.getByRole('link', { name: 'आपका साप्ताहिक फलादेश' })).toBeVisible()
   await expect(page.locator('#birth-date')).toHaveValue('1990-06-15')
   await expect(page.locator('#birth-time')).toHaveValue('09:00')
   await expect(page.locator('tbody tr')).toHaveCount(9)
