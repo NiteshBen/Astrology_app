@@ -59,6 +59,21 @@
         </form>
       </div>
       <section id="result" class="shell result" aria-labelledby="result-title" hidden></section>
+      <section id="weekly" class="shell" hidden aria-labelledby="weekly-title">
+        <div class="detail-card">
+          <h2 id="weekly-title" data-i18n>Your weekly reading</h2>
+          <p id="weekly-unknown" data-i18n>Enter your birth time to calculate the houses for this reading.</p>
+          <div id="weekly-controls">
+            <label for="reading-week" data-i18n>Choose a week</label>
+            <select id="reading-week">
+              <option value="-1" data-i18n>Previous week</option>
+              <option value="0" selected data-i18n>This week</option>
+              <option value="1" data-i18n>Next week</option>
+            </select>
+            <div id="weekly-output" aria-live="polite"></div>
+          </div>
+        </div>
+      </section>
     </section>
     <section class="shell guide" id="guide" aria-labelledby="guide-title">
       <h2 id="guide-title"><span data-i18n>Reading your Kundli</span></h2>

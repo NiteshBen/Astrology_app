@@ -4,6 +4,10 @@ Grahmitr is a mobile-friendly Vedic astrology website. Phase 1 provides a public
 
 The English brand is **Grahmitr** and the Hindi brand is **ग्रह मित्र**. See the [seven-phase implementation roadmap](docs/Grahmitr-Roadmap.pdf) for milestones, acceptance checks and release status.
 
+## Phase 5 weekly readings
+
+Generate a timed Kundli or open the fictional profile from Account, then choose **Your weekly reading**. Previous, current and next weeks run Monday through Sunday in the birthplace time zone. The reading uses the Sun and Mercury at Monday local noon, applies the Kundli’s Lahiri convention, and counts whole-sign houses from the birth ascendant. Each reflection shows its planet, sign and house. Birth time is required for these houses. All calculations and interpretations run in the browser in English and Hindi.
+
 ## Development
 
 Use Node.js 24 and npm.

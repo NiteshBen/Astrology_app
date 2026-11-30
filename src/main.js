@@ -2,6 +2,7 @@ import { locale, setupLanguage, t } from './language.js'
 import { setupCityPicker } from './city-picker.js'
 import { demoActive } from './demo.js'
 import { defaultCity, localDate } from './panchang.js'
+import { weeklyReading } from './weekly.js'
 import './style.css'
 import { calculateChart, degreesInSign, glyphs, signs } from './chart.js'
 
@@ -56,13 +57,41 @@ function chartGrid(chart) {
   }).join('')
 }
 
+const weekly = document.querySelector('#weekly')
+const weekChoice = document.querySelector('#reading-week')
+const weeklyOutput = document.querySelector('#weekly-output')
+
+function renderWeekly() {
+  const city = cityPicker.selected
+  weekly.hidden = false
+  document.querySelector('#weekly-unknown').hidden = Boolean(currentChart.rising)
+  document.querySelector('#weekly-controls').hidden = !currentChart.rising
+  weeklyOutput.replaceChildren()
+  if (!currentChart.rising) return
+  try {
+    const { start, end, themes } = weeklyReading(currentChart, city, Number(weekChoice.value))
+    const dates = new Intl.DateTimeFormat(locale(), { dateStyle: 'medium', timeZone: 'UTC' })
+    const range = dates.formatRange(new Date(start), new Date(end))
+    weeklyOutput.innerHTML = `<h3>${range}</h3><p id="weekly-basis"></p>
+      <p>${t('These traditional reflections use Monday’s noon positions in the birthplace time zone.')}</p>
+      <div class="guide-grid">${themes.map(({ name, sign, house, prompt }) => `<article>
+        <h3>${t(name === 'Sun' ? 'Personal priorities' : 'Communication')}</h3><p>${t(prompt)}</p>
+        <small>${t(name)} · ${t(signs[sign])} · ${t('House')} ${house.toLocaleString(locale())}</small>
+      </article>`).join('')}</div>`
+    weeklyOutput.querySelector('#weekly-basis').textContent = `${t('Birth ascendant')} · ${t(signs[currentChart.rising.sign])} · ${city.timezone}`
+  } catch {
+    weeklyOutput.textContent = t('This week’s reading is unavailable. Try another week.')
+  }
+}
+weekChoice.addEventListener('change', renderWeekly)
+
 function renderChart(chart, reveal = false) {
   const formatter = new Intl.DateTimeFormat(locale(), { dateStyle: 'long', timeZone: 'UTC' })
   const number = new Intl.NumberFormat(locale(), { useGrouping: false })
   const { rising, moon, nakshatra, pada, planets } = chart
   result.innerHTML = `
     <div class="result-heading">
-      <div><p class="eyebrow"><span></span> ${t('YOUR JANAM KUNDLI')}</p><h2 id="result-title" tabindex="-1">${t('Your birth chart')}</h2><p id="birth-summary"></p></div>
+      <div><p class="eyebrow"><span></span> ${t('YOUR JANAM KUNDLI')}</p><h2 id="result-title" tabindex="-1">${t('Your birth chart')}</h2><p id="birth-summary"></p><a class="text-link" href="#weekly">${t('Your weekly reading')}</a></div>
       <a class="text-link" href="#birth-date">${t('Edit birth details ↑')}</a>
     </div>
     ${rising ? '' : `<p class="notice">${t('Birth time is unknown. This chart uses local noon. Your Moon sign, nakshatra and pada may change across the day. The ascendant and houses are omitted.')}</p>`}
@@ -82,6 +111,7 @@ function renderChart(chart, reveal = false) {
     formatter.format(new Date(date.value)), unknown.checked ? t('Time unknown') : time.value, t(cityPicker.selected.city), cityPicker.selected.timezone,
   ].join(' · ')
   result.hidden = false
+  renderWeekly()
   if (!reveal) return
   const heading = result.querySelector('#result-title')
   heading.focus({ preventScroll: true })
@@ -90,6 +120,9 @@ function renderChart(chart, reveal = false) {
 
 form.addEventListener('input', () => {
   showError()
+  weekly.hidden = true
+  weeklyOutput.replaceChildren()
+  weekChoice.value = '0'
   currentChart = undefined
   result.hidden = true
   result.replaceChildren()

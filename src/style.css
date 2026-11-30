@@ -207,3 +207,7 @@ footer{border-top:1px solid #30384a;color:var(--muted);font-size:14px}
 .account-card form + form { padding-top: 18px; border-top: 1px solid var(--muted); }
 .account-card label { display: grid; gap: 6px; }
 .account-card form button { margin: 4px 0; }
+
+#weekly { margin-block: 24px; }
+#weekly select { margin: 12px 0 12px 8px; padding: 6px; font: inherit; }
+#weekly-output .guide-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); }
