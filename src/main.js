@@ -1,6 +1,7 @@
 import { locale, setupLanguage, t } from './language.js'
 import { setupCityPicker } from './city-picker.js'
-import { localDate } from './panchang.js'
+import { demoActive } from './demo.js'
+import { defaultCity, localDate } from './panchang.js'
 import './style.css'
 import { calculateChart, degreesInSign, glyphs, signs } from './chart.js'
 
@@ -129,3 +130,10 @@ setupLanguage(() => {
 })
 form.noValidate = true
 form.querySelector('button[type=submit]').disabled = false
+
+if (new URLSearchParams(location.search).get('profile') === 'demo' && demoActive()) {
+  date.value = '1990-06-15'
+  time.value = '09:00'
+  cityPicker.select(defaultCity)
+  form.requestSubmit()
+}

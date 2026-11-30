@@ -1,17 +1,13 @@
 import './style.css'
 import { language, setupLanguage, t } from './language.js'
 
-const config = {
-  apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
-  authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN,
-  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID,
-  appId: import.meta.env.VITE_FIREBASE_APP_ID,
-}
+import { config, demoEnabled, demoActive, setDemo } from './demo.js'
+
 const smsEnabled = import.meta.env.VITE_FIREBASE_SMS_ENABLED === 'true'
 const resetStatus = document.querySelector('#reset-status')
 const emulatorUrl = import.meta.env.VITE_AUTH_EMULATOR_URL
 const card = document.querySelector('.account-card')
-const panels = Object.fromEntries(['loading', 'guest', 'session', 'unavailable'].map((state) => [
+const panels = Object.fromEntries(['loading', 'guest', 'session', 'unavailable', 'preview', 'demo'].map((state) => [
   state, document.querySelector(`#account-${state}`),
 ]))
 const emailForm = document.querySelector('#email-form')
@@ -39,6 +35,23 @@ function showPanel(state, focus = false) {
 }
 
 async function start() {
+  if (demoEnabled) {
+    const refresh = () => showPanel(demoActive() ? 'demo' : 'preview')
+    function change(active) {
+      try {
+        setDemo(active)
+        showError()
+        showPanel(active ? 'demo' : 'preview', true)
+      } catch {
+        showError('Allow tab storage to use the demo.')
+      }
+    }
+    document.querySelector('#try-demo').addEventListener('click', () => change(true))
+    document.querySelector('#leave-demo').addEventListener('click', () => change(false))
+    window.addEventListener('pageshow', refresh)
+    refresh()
+    return
+  }
   if (Object.values(config).some((value) => !value)) {
     showPanel('unavailable')
     return

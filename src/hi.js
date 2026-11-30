@@ -1,4 +1,12 @@
 export default {
+  "Try a demo account": "डेमो खाता आज़माएँ",
+  "Explore a fictional birth profile in this tab.": "इस टैब में एक काल्पनिक जन्म प्रोफ़ाइल देखें।",
+  "Try demo account": "डेमो खाता खोलें",
+  "Demo account": "डेमो खाता",
+  "Asha · Fictional birth profile": "आशा · काल्पनिक जन्म प्रोफ़ाइल",
+  "15 June 1990, 09:00 · New Delhi, India": "15 जून 1990, 09:00 · नई दिल्ली, भारत",
+  "Open sample Kundli": "नमूना कुंडली खोलें",
+  "Allow tab storage to use the demo.": "डेमो के लिए टैब में डेटा रखने की अनुमति दें।",
   "Reset password": "पासवर्ड रीसेट करें",
   "If this address has an account, check your inbox for a password reset link.": "यदि इस ईमेल पते से खाता बना है, तो पासवर्ड रीसेट करने के लिंक के लिए अपना इनबॉक्स देखें।",
   "Could not request a reset email. Please try again.": "पासवर्ड रीसेट का अनुरोध नहीं हो सका। कृपया फिर कोशिश करें।",

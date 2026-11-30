@@ -187,7 +187,7 @@ test('the account page is bilingual and public tools stay available to guests', 
   await page.getByRole('link', { name: 'Account' }).click()
   await expect(page.getByRole('heading', { name: 'Your account' })).toBeVisible()
   await expect(page.getByRole('heading', { name: 'Sign in', exact: true }).or(
-    page.getByRole('heading', { name: 'Sign-in is unavailable' }),
+    page.getByRole('heading', { name: 'Sign-in is unavailable' }).or(page.getByRole('heading', { name: 'Try a demo account' })),
   )).toBeVisible()
   await page.getByRole('button', { name: 'हिन्दी' }).click()
   await expect(page.getByRole('heading', { name: 'आपका खाता' })).toBeVisible()
@@ -208,4 +208,32 @@ test('Kundli validates today in the selected birthplace across midnight', async 
   await expect(date).toHaveAttribute('max', '2024-03-10')
   await page.getByRole('button', { name: 'Generate birth chart' }).click()
   await expect(page.getByRole('heading', { name: 'Your birth chart', exact: true })).toBeVisible()
+})
+
+test('demo profile opens its Kundli in Hindi and signs out of this tab', async ({ page, context }) => {
+  await page.goto('./account.html')
+  const enter = page.getByRole('button', { name: 'Try demo account' })
+  await expect(page.locator('.account-card')).toHaveAttribute('aria-busy', 'false')
+  if (await page.locator('#account-guest').isVisible()) {
+    await expect(enter).toBeHidden()
+    return
+  }
+  await enter.click()
+  await expect(page.getByRole('heading', { name: 'Demo account' })).toBeFocused()
+  const other = await context.newPage()
+  await other.goto('./account.html')
+  await expect(other.getByRole('button', { name: 'Try demo account' })).toBeVisible()
+  await other.close()
+  await page.reload()
+  await page.getByRole('button', { name: 'हिन्दी' }).click()
+  await page.getByRole('link', { name: 'नमूना कुंडली खोलें' }).click()
+  await expect(page.locator('#birth-summary')).toContainText('Asia/Kolkata')
+  await expect(page.locator('#birth-date')).toHaveValue('1990-06-15')
+  await expect(page.locator('#birth-time')).toHaveValue('09:00')
+  await expect(page.locator('tbody tr')).toHaveCount(9)
+  await page.getByRole('link', { name: 'खाता' }).click()
+  await page.getByRole('button', { name: 'साइन आउट करें' }).click()
+  await page.goto('./?profile=demo')
+  await expect(page.locator('#birth-date')).toHaveValue('')
+  await expect(page.locator('#result')).toBeHidden()
 })

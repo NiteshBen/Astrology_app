@@ -5,6 +5,7 @@ test('email registration, sign-out and returning sign-in', async ({ page }, info
   const password = 'Example12345!'
   await page.goto('./account.html')
   await page.getByLabel('Email address').fill(email)
+  await expect(page.getByRole('button', { name: 'Try demo account' })).toBeHidden()
   await page.getByLabel('Password').fill(password)
   await page.getByRole('button', { name: 'Create account' }).click()
   await expect(page.locator('#account-email')).toHaveText(email)

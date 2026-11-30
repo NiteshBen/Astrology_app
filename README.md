@@ -62,6 +62,10 @@ Kundli Matching uses the same geocentric Lahiri Moon longitude as Kundli. The ei
 
 The matching accuracy tests use synthetic birth records. Their fixed reference values were generated with Swiss Ephemeris 2.10.03 in Lahiri sidereal mode, Moshier lunar positions, and Python's IANA time-zone conversion. The score fixture uses the reference pairing tables and the conventions above. It tests five boundaries on both sides and checks unknown-time ranges against every UTC minute on the selected local dates, including 23- and 25-hour days. The exact-position assertions allow a 0.01° difference for these cases.
 
+## Temporary demo account
+
+With all four Firebase web config values unset, **Account → Try demo account** opens Asha’s fictional New Delhi birth profile. The sample opens in the regular Kundli calculator. Only a demo flag is kept in session storage. Signing out clears it. Configuring Firebase and rebuilding automatically replaces the demo with the provider-backed account flow. Partial configuration shows an unavailable state.
+
 ## Email and mobile sign-in
 
 The Account page uses Firebase Authentication for email/password accounts and mobile sign-in with a one-time SMS code, restore the browser session and sign out. Kundli, Panchang and Matching are available to guests. This step adds authentication only. The site does not save birth profiles to Firebase.
@@ -72,7 +76,7 @@ The Account page uses Firebase Authentication for email/password accounts and mo
 4. SMS controls are hidden by default. Once the Phone provider, billing, and allowed regions are configured, set the repository variable `VITE_FIREBASE_SMS_ENABLED` to `true` and rebuild.
 5. Open the deployed Account page and test email registration, password recovery, sign-out and returning email sign-in. Test phone verification using a Firebase fictional number before testing real SMS delivery.
 
-These four identifiers are part of Firebase’s public web configuration. Keep provider client secrets and service account credentials in the provider console or a secure server. If a required value is missing, the Account page shows an unavailable message and the public calculators remain available.
+These four identifiers are part of Firebase’s public web configuration. Keep provider client secrets and service account credentials in the provider console or a secure server. If the configuration is partially filled in, the Account page shows an unavailable message and the public calculators remain available.
 
 Test the complete sign-in flow locally with `npm run test:auth` after installing Playwright Chromium. Playwright starts a local Firebase Auth Emulator with a demo project and uses synthetic accounts. This test covers sign-in, session restoration and sign-out without contacting the production provider.
 
