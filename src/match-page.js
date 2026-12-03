@@ -77,8 +77,9 @@ function renderMatch(reveal = false) {
           ${points.min !== points.max ? `<p class="factor-variable">${t('Varies with birth time')}</p>` : ''}
         </li>`).join('')}
     </ol>`
-  fields.forEach(({ cityPicker }, index) => {
-    output.querySelector(`#match-location-${index}`).textContent = t(cityPicker.selected.city)
+  fields.forEach(({ cityPicker, time, unknown, date }, index) => {
+    const city = cityPicker.selected
+    output.querySelector(`#match-location-${index}`).textContent = [date.value, unknown.checked ? t('Time unknown') : time.value, t(city.city), city.timezone].join(' · ')
   })
   output.hidden = false
   if (reveal) {

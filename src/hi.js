@@ -1,4 +1,5 @@
 export default {
+  "Searching cities…": "शहर खोजे जा रहे हैं…",
   "Choose one personal priority for the week.": "इस सप्ताह अपनी एक प्राथमिकता चुनें।",
   "Review the resources you want to protect.": "विचार करें कि आप किन संसाधनों को सँभालकर रखना चाहते हैं।",
   "Make time to practise a skill.": "किसी कौशल के अभ्यास के लिए समय निकालें।",

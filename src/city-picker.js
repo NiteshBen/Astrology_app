@@ -37,9 +37,13 @@ export function setupCityPicker({ cityInput, list, cityHelp, onSelect = () => {}
     const query = cityInput.value.trim().normalize()
     closeCities()
     if (query.length < 2) return
+    showHelp('Searching cities…')
     try {
       const needle = query.split(',')[0].trim().toLowerCase()
-      if (!needle) return
+      if (!needle) {
+        showHelp('Select a city from the suggestions.')
+        return
+      }
       const { default: cityMapping } = await loadCities[cityBucket(needle)]()
       if (cityInput.value.trim().normalize() !== query || selectedCity || document.activeElement !== cityInput) return
       matches = cityMapping
@@ -61,6 +65,7 @@ export function setupCityPicker({ cityInput, list, cityHelp, onSelect = () => {}
       list.hidden = matches.length === 0
       cityInput.setAttribute('aria-expanded', String(!list.hidden))
     } catch {
+      if (cityInput.value.trim().normalize() !== query || selectedCity) return
       showHelp('City search could not load. Try typing the city again.')
     }
   }

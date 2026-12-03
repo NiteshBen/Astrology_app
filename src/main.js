@@ -78,7 +78,7 @@ function renderWeekly() {
         <h3>${t(name === 'Sun' ? 'Personal priorities' : 'Communication')}</h3><p>${t(prompt)}</p>
         <small>${t(name)} · ${t(signs[sign])} · ${t('House')} ${house.toLocaleString(locale())}</small>
       </article>`).join('')}</div>`
-    weeklyOutput.querySelector('#weekly-basis').textContent = `${t('Birth ascendant')} · ${t(signs[currentChart.rising.sign])} · ${city.timezone}`
+    weeklyOutput.querySelector('#weekly-basis').textContent = `${t('Birth ascendant')} · ${t(signs[currentChart.rising.sign])} · ${t(city.city)} · ${city.timezone}`
   } catch {
     weeklyOutput.textContent = t('This week’s reading is unavailable. Try another week.')
   }
