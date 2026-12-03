@@ -34,3 +34,54 @@ test('checkout retries share one receipt, settle once, and isolate report owners
   assert.ok(JSON.parse(row.facts).nakshatra)
   orders.db.close()
 })
+
+test('a restored review database retains receipts, access boundaries and unfinished delivery', async t => {
+  const { mkdtempSync, rmSync } = await import('node:fs')
+  const { tmpdir } = await import('node:os')
+  const { join } = await import('node:path')
+  const dir = mkdtempSync(join(tmpdir(), 'report-restore-'))
+  t.after(() => rmSync(dir, { recursive: true, force: true }))
+  const original = new Orders(join(dir, 'original.db'))
+  const order = original.create('first', 'request', 'asha', samples.get('asha'))
+  original.bind(order.id, 'cs_fixture')
+  original.settle(order.id, 'cs_fixture', 'paid')
+  original.support('first', order.id)
+  const backup = join(dir, 'backup.db')
+  original.db.prepare('VACUUM INTO ?').run(backup)
+  original.db.close()
+  const restored = new Orders(backup)
+  assert.equal(restored.find('second', order.id), undefined)
+  assert.equal(restored.find('first', order.id).delivery, 'preparing')
+  restored.deliver(order.id, true)
+  const receipt = restored.list('first')[0]
+  assert.equal(receipt.payment, 'paid')
+  assert.equal(receipt.support, 1)
+  assert.equal(receipt.delivery, 'ready')
+  restored.db.close()
+})
+
+test('Stripe test checkout submits one INR item and a stable provider idempotency key', async () => {
+  const calls = []
+  const transport = Stripe.createFetchHttpClient(async (url, init) => {
+    calls.push({ url, init })
+    return new Response(JSON.stringify({ id: 'cs_test_checkout', url: 'https://example.test/checkout' }), {
+      headers: { 'Content-Type': 'application/json', 'Request-Id': 'req_fixture' },
+    })
+  })
+  assert.throws(() => stripeSandbox('fixture', 'whsec_fixture', transport))
+  const provider = stripeSandbox('sk_test_fixture', 'whsec_fixture', transport)
+  const target = 'http://127.0.0.1:4326/Astrology_app/reports.html'
+  for (let attempt = 0; attempt < 2; attempt++) {
+    assert.equal((await provider.checkout({ id: 'example-order' }, target)).id, 'cs_test_checkout')
+  }
+  for (const { url, init } of calls) {
+    assert.equal(new URL(url).pathname, '/v1/checkout/sessions')
+    assert.equal(new Headers(init.headers).get('Idempotency-Key'), 'example-order')
+    const data = new URLSearchParams(init.body)
+    assert.equal(data.get('line_items[0][price_data][unit_amount]'), '19900')
+    assert.equal(data.get('line_items[0][price_data][currency]'), 'inr')
+    assert.equal(data.get('client_reference_id'), 'example-order')
+    assert.equal(data.get('success_url'), target)
+  }
+  assert.equal(calls.length, 2)
+})

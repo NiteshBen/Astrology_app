@@ -31,7 +31,9 @@ async function run(action) {
   notice = ''
   try {
     await action()
-    shelf = await api('shelf')
+    const current = await api('shelf')
+    if (current.buyer !== shelf?.buyer) opened = null
+    shelf = current
   } catch {
     notice = 'Could not confirm the change. Refresh the shelf before retrying.'
   } finally {
@@ -123,5 +125,12 @@ async function start() {
   if (!shelf) notice = 'Purchasing is currently unavailable.'
   render()
 }
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible' && shelf) {
+    opened = null
+    render()
+    run(() => {})
+  }
+})
 window.addEventListener('pageshow', event => { if (event.persisted) location.reload() })
 start()

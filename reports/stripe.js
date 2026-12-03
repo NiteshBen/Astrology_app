@@ -1,9 +1,9 @@
 import Stripe from 'stripe'
 import { price } from './orders.js'
 
-export function stripeSandbox(key, signingSecret) {
+export function stripeSandbox(key, signingSecret, httpClient) {
   if (!key?.startsWith('sk_test_') || !signingSecret?.startsWith('whsec_')) throw new Error('Stripe test credentials required')
-  const stripe = new Stripe(key)
+  const stripe = new Stripe(key, { httpClient })
   return {
     async checkout(order, returnUrl) {
       return stripe.checkout.sessions.create({
