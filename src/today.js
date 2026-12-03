@@ -66,7 +66,7 @@ function render() {
         <p class="day-label">${dateLabel.format(new Date(day))}</p>
         <dl class="tithi-details">
           <div><dt>${t(sunrise ? 'At sunrise' : 'At start of day')}</dt><dd>${formatTithi(atSunrise ?? atStart)}</dd></div>
-          ${current ? `<div><dt>${t('Current tithi')}</dt><dd>${formatTithi(current)}</dd></div>` : ''}
+          ${current ? `<div data-live-tithi><dt>${t('Current tithi')}</dt><dd>${formatTithi(current)}</dd></div>` : ''}
         </dl>
       </div>
       <div class="transition-list">
@@ -109,5 +109,5 @@ setupLanguage(() => {
 })
 cityPicker.select(defaultCity)
 setInterval(() => {
-  if (cityPicker.selected && date.value && (followToday || date.value === localDate(cityPicker.selected.timezone))) refresh()
+  if (cityPicker.selected && date.value && (followToday || date.value === localDate(cityPicker.selected.timezone) || results.querySelector('[data-live-tithi]'))) refresh()
 }, 60000)

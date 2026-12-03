@@ -32,6 +32,8 @@ jobs:
       - if: matrix.target == 'development-and-production'
         run: npm test
       - run: npx playwright install --with-deps chromium firefox webkit
+      - if: matrix.target == 'development-and-production'
+        run: npm run test:reports
       - run: npm run test:browser
       - uses: actions/upload-artifact@v4
         if: failure()

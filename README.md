@@ -91,3 +91,20 @@ In the repository's **Settings → Pages**, choose **GitHub Actions** as the sou
 ## Final phase checklist
 
 - [ ] When all seven project phases are complete, remind the project owner to add Google sign-in.
+
+## Report review (Phase 6)
+
+From the homepage footer, open **Birth chart report**. The static site shows the sample and price. To exercise checkout locally with Node 24:
+
+```sh
+npm ci
+npm run reports:review
+```
+
+Open `http://127.0.0.1:4326/Astrology_app/`. Select a fictional reviewer and birth profile. Simulate a payment, watch the receipt and shelf, then deliver and reopen the report. You can cancel a pending checkout, fail payment or delivery, request support, and retry delivery. Switch reviewers or sign out and return to check access. The price of ₹199 and the in-shelf format are proposals for owner review.
+
+The loopback service saves synthetic orders in SQLite in a private temporary directory. Set `REPORT_REVIEW_DB` to a private writable database path outside the website to reuse it on restart. A browser cookie identifies the local review session for one day. Support requests are flags attached to the order in this database. Staff review, refund processing and customer contact details require an operator before sale.
+
+The default service makes no payment-provider calls. Its optional Stripe sandbox adapter accepts only a server-side `REPORT_STRIPE_TEST_KEY` and `REPORT_STRIPE_WEBHOOK_SECRET`. When staging test credentials are available, the local Stripe CLI can forward Checkout Session completed, async payment succeeded/failed, and expired events to `/Astrology_app/review-api/webhook` on that loopback origin. Browser returns only reopen the shelf. The service verifies the event signature, session binding, payment status, amount and currency before releasing the report. Never put these keys in Vite variables or the static site. Run `npm run test:reports` for the local purchase journey and `npm test` for order, restore and provider-contract tests.
+
+See [the release review](docs/Release-review.md) for phase status and launch dependencies.

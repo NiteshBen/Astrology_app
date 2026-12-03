@@ -216,3 +216,6 @@ footer{border-top:1px solid #30384a;color:var(--muted);font-size:14px}
 #shop select { max-width: 100%; }
 #shop button, #shop label { margin: .35rem .5rem .35rem 0; }
 #shelf article { margin-block: 1rem; overflow-wrap: anywhere; }
+
+.skip-link { position:absolute; left:1rem; top:0; transform:translateY(-150%); z-index:5; background:var(--night); color:var(--ink); padding:.6rem 1rem; }
+.skip-link:focus { transform:translateY(0); }

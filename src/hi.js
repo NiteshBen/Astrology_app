@@ -1,4 +1,5 @@
 export default {
+  "Skip to content": "मुख्य सामग्री पर जाएँ",
   "Birth chart report": "जन्म कुंडली रिपोर्ट",
   "Birth chart report — Grahmitr": "जन्म कुंडली रिपोर्ट — ग्रह मित्र",
   "Preview a personal report about the ascendant, Moon sign and nakshatra.": "लग्न, चंद्र राशि और नक्षत्र पर आधारित व्यक्तिगत रिपोर्ट का नमूना देखें।",
