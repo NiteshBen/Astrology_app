@@ -211,3 +211,8 @@ footer{border-top:1px solid #30384a;color:var(--muted);font-size:14px}
 #weekly { margin-block: 24px; }
 #weekly select { margin: 12px 0 12px 8px; padding: 6px; font: inherit; }
 #weekly-output .guide-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); }
+
+#shop, #portrait { margin-block: 1.5rem; }
+#shop select { max-width: 100%; }
+#shop button, #shop label { margin: .35rem .5rem .35rem 0; }
+#shelf article { margin-block: 1rem; overflow-wrap: anywhere; }
