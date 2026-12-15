@@ -211,3 +211,24 @@ footer{border-top:1px solid #30384a;color:var(--muted);font-size:14px}
 #weekly { margin-block: 24px; }
 #weekly select { margin: 12px 0 12px 8px; padding: 6px; font: inherit; }
 #weekly-output .guide-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); }
+
+.chart-actions { display: flex; gap: .75rem; flex-wrap: wrap; margin-block: 1rem; }
+.chart-actions button, .profile-actions button { min-height: 44px; cursor: pointer; }
+.chart-scroll { max-width: 100%; overflow: auto; }
+.chart-scroll.expanded .chart-grid { width: max(36rem, 100%); max-width: none; }
+.chart-scroll.expanded .chart-cell small, .chart-scroll.expanded .chart-symbols { font-size: 1rem; }
+.result-detail > * { min-width: 0; }
+@media (max-width: 540px) {
+  nav a { display: inline-flex; align-items: center; min-height: 44px; }
+  .chart-cell small { font-size: 10px; }
+}
+@media print {
+  :root, body, #result, #result * { background: white !important; color: black !important; box-shadow: none !important; }
+  .site-header, footer, .hero, .work-grid, .guide, #weekly, #profiles, .chart-actions, .result-heading a { display: none !important; }
+  .workspace, #result { padding: 0; margin: 0; width: 100%; }
+  #result::before { content: 'Grahmitr · ग्रह मित्र'; font-size: 14pt; }
+  .result-detail { display: block; }
+  .detail-card, .summaries, .notice { break-inside: avoid; }
+  .chart-cell { outline: 1px solid gray; }
+  .chart-scroll.expanded .chart-grid { width: 100%; max-width: 400px; }
+}

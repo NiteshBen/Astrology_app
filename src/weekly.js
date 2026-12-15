@@ -28,9 +28,12 @@ export function weeklyReading(chart, city, weekOffset = 0, now = new Date()) {
   const monday = today.subtract({ days: today.dayOfWeek - 1 }).add({ weeks: weekOffset })
   const start = monday.toString()
   const snapshot = calculateChart({ date: start, time: '12:00', city })
+  const previous = calculateChart({ date: monday.subtract({ weeks: 1 }).toString(), time: '12:00', city })
   const themes = snapshot.planets.filter(({ name }) => name in prompts).map(({ name, sign }) => {
     const house = (sign - chart.rising.sign + 12) % 12 + 1
-    return { name, sign, house, prompt: prompts[name][house - 1] }
+    const previousSign = previous.planets.find(planet => planet.name === name).sign
+    const previousHouse = (previousSign - chart.rising.sign + 12) % 12 + 1
+    return { name, sign, house, previousSign, previousHouse, prompt: prompts[name][house - 1] }
   })
   return { start, end: monday.add({ days: 6 }).toString(), themes }
 }

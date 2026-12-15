@@ -52,3 +52,19 @@ test('formats degrees without rounding across an adjacent sign', () => {
   assert.equal(degreesInSign(59.9999), '29° 59′')
   assert.equal(degreesInSign(60), '0° 00′')
 })
+
+test('polar ascendants use the rising intersection in both hemispheres', () => {
+  const fixtures = JSON.parse(readFileSync(new URL('./polar-reference.json', import.meta.url)))
+  for (const row of fixtures) assert.ok(angularDifference(calculateChart(row).rising.longitude, row.longitude) < 0.15)
+})
+
+test('unknown birth time spans a valid local day even when noon was skipped', () => {
+  const city = { lat: 15.5, lng: 32.5, timezone: 'Africa/Khartoum' }
+  const date = '2000-01-15'
+  const chart = calculateChart({date, time: null, city})
+  assert.equal(chart.rising, null)
+  const samples = ['00:00','05:00','11:59','13:00','18:00','23:59'].map(time => calculateChart({date,time,city}))
+  for (const sample of samples) {
+    assert.ok(chart.possibilities.some(p => p.star === sample.nakshatra && p.pada === sample.pada && p.sign === sample.moon.sign))
+  }
+})

@@ -67,3 +67,67 @@ test('password recovery issues a usable reset link without requiring a password'
   await page.getByRole('button', { name: 'Sign in with email' }).click()
   await expect(page.locator('#account-email')).toHaveText(email)
 })
+
+test('private profiles can be created, reopened, updated and deleted', async ({page}, info) => {
+  const email = `profile-${info.project.name}-${Date.now()}@example.test`
+  await page.goto('./account.html')
+  await page.locator('#email').fill(email)
+  await page.locator('#password').fill('Example12345!')
+  await page.getByRole('button', { name: 'Create account' }).click()
+  await page.getByRole('link', { name: 'Manage saved profiles' }).click()
+  await page.locator('#birth-date').fill('1990-06-15')
+  await page.locator('#birth-time').fill('09:00')
+  await page.locator('#birth-city').fill('Bangalore')
+  await page.getByRole('option').first().click()
+  await page.locator('#birth-form button[type=submit]').click()
+  await page.locator('#profile-name').fill('Example chart')
+  await page.locator('#profile-save').click()
+  await expect(page.locator('#profile-status')).toHaveText('Profile saved.')
+  await page.reload()
+  await page.locator('#profile-select').selectOption({label:'Example chart'})
+  await page.locator('#profile-open').click()
+  await expect(page.locator('#birth-time')).toHaveValue('09:00')
+  await page.locator('#unknown-time').check()
+  await page.locator('#birth-form button[type=submit]').click()
+  await page.locator('#profile-name').fill('Revised chart')
+  await page.locator('#profile-update').click()
+  await expect(page.locator('#profile-status')).toHaveText('Profile saved.')
+  await page.reload()
+  await page.locator('#profile-select').selectOption({label:'Revised chart'})
+  await page.locator('#profile-open').click()
+  await expect(page.locator('#unknown-time')).toBeChecked()
+  page.once('dialog', dialog => dialog.dismiss())
+  await page.locator('#profile-delete').click()
+  await expect(page.locator('#profile-select option')).toHaveCount(2)
+  page.once('dialog', dialog => dialog.accept())
+  await page.locator('#profile-delete').click()
+  await expect(page.locator('#profile-select option')).toHaveCount(1)
+  await expect(page.locator('#result')).toBeHidden()
+})
+
+test('Firestore profile rules isolate two synthetic users and signed-out visitors', async ({request}) => {
+  const register = async prefix => {
+    const response = await request.post('http://127.0.0.1:9099/identitytoolkit.googleapis.com/v1/accounts:signUp?key=demo-api-key', {
+      data: {email:`${prefix}-${Date.now()}@example.test`, password:'Example12345!', returnSecureToken:true},
+    })
+    expect(response.ok()).toBeTruthy()
+    return response.json()
+  }
+  const owner = await register('owner')
+  const other = await register('other')
+  const url = `http://127.0.0.1:8080/v1/projects/demo-tara-ved/databases/(default)/documents/users/${owner.localId}/profiles/example`
+  const headers = user => ({Authorization:'Bearer ' + user.idToken})
+  const stringValue = value => ({stringValue:value})
+  const data = {fields:{
+    name:stringValue('Synthetic'), date:stringValue('1990-01-01'), time:{nullValue:null},
+    convention:stringValue('lahiri-mean-whole-sign-v1'), revision:{integerValue:'1'},
+    city:{mapValue:{fields:{city:stringValue('Delhi'), country:stringValue('India'), province:stringValue('Delhi'),
+      lat:{doubleValue:28.6}, lng:{doubleValue:77.2}, timezone:stringValue('Asia/Kolkata')}}},
+  }}
+  expect((await request.patch(url,{headers:headers(owner),data})).status()).toBe(200)
+  expect((await request.get(url,{headers:headers(owner)})).status()).toBe(200)
+  expect((await request.get(url,{headers:headers(other)})).status()).toBe(403)
+  expect((await request.get(url)).status()).toBe(403)
+  expect((await request.delete(url,{headers:headers(other)})).status()).toBe(403)
+  expect((await request.delete(url,{headers:headers(owner)})).ok()).toBeTruthy()
+})

@@ -21,7 +21,7 @@ export default defineConfig({
   ],
   webServer: [
     {
-      command: `${firebaseCli} emulators:start --only auth --project demo-tara-ved`,
+      command: `${firebaseCli} emulators:start --only auth,firestore --project demo-tara-ved`,
       // Auth Emulator exposes this versioned configuration endpoint once ready.
       url: `${emulator}/emulator/v1/projects/demo-tara-ved/config`,
       timeout: 180000,
@@ -30,6 +30,7 @@ export default defineConfig({
       command: 'npm run build && npm run preview -- --host 127.0.0.1 --port 4319 --strictPort --bypass-lock --base /Astrology_app/',
       url: baseURL,
       env: {
+        VITE_FIREBASE_PROFILES_ENABLED: 'true',
         VITE_FIREBASE_API_KEY: 'demo-api-key',
         VITE_FIREBASE_AUTH_DOMAIN: 'demo-tara-ved.firebaseapp.com',
         VITE_FIREBASE_PROJECT_ID: 'demo-tara-ved',

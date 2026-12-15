@@ -1,0 +1,24 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{owner}/profiles/{profile} {
+      function owns() { return request.auth != null && request.auth.uid == owner; }
+      function valid() {
+        let p = request.resource.data;
+        let c = p.city;
+        return p.keys().hasOnly(['name', 'date', 'time', 'city', 'convention', 'revision'])
+          && p.name is string && p.name.size() > 0 && p.name.size() <= 80
+          && p.date is string && p.date.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}')
+          && (p.time == null || (p.time is string && p.time.matches('([01][0-9]|2[0-3]):[0-5][0-9]')))
+          && c.keys().hasOnly(['city', 'country', 'province', 'lat', 'lng', 'timezone'])
+          && c.city is string && c.country is string && c.province is string && c.timezone is string
+          && c.lat is number && c.lat >= -90 && c.lat <= 90
+          && c.lng is number && c.lng >= -180 && c.lng <= 180
+          && p.convention == 'lahiri-mean-whole-sign-v1' && p.revision is int;
+      }
+      allow read, delete: if owns();
+      allow create: if owns() && valid() && request.resource.data.revision == 1;
+      allow update: if owns() && valid() && request.resource.data.revision == resource.data.revision + 1;
+    }
+  }
+}

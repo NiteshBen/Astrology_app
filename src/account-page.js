@@ -1,11 +1,10 @@
 import './style.css'
 import { language, setupLanguage, t } from './language.js'
 
-import { config, demoEnabled, demoActive, setDemo } from './demo.js'
+import { config, profilesEnabled, demoEnabled, demoActive, setDemo } from './demo.js'
 
 const smsEnabled = import.meta.env.VITE_FIREBASE_SMS_ENABLED === 'true'
 const resetStatus = document.querySelector('#reset-status')
-const emulatorUrl = import.meta.env.VITE_AUTH_EMULATOR_URL
 const card = document.querySelector('.account-card')
 const panels = Object.fromEntries(['loading', 'guest', 'session', 'unavailable', 'preview', 'demo'].map((state) => [
   state, document.querySelector(`#account-${state}`),
@@ -58,15 +57,8 @@ async function start() {
   }
 
   try {
-    const endpoint = emulatorUrl ? new URL(emulatorUrl) : null
-    const loopback = ['127.0.0.1', 'localhost']
-    if (endpoint && (!loopback.includes(location.hostname) || !loopback.includes(endpoint.hostname))) {
-      throw new Error('The auth emulator is for local testing.')
-    }
-    const [{ initializeApp }, firebase] = await Promise.all([import('firebase/app'), import('firebase/auth')])
-    const auth = firebase.getAuth(initializeApp(config))
-    if (endpoint) firebase.connectAuthEmulator(auth, endpoint.href, { disableWarnings: true })
-    if (endpoint) auth.settings.appVerificationDisabledForTesting = true
+    const [{ auth }, firebase] = await Promise.all([import('./firebase-client.js'), import('firebase/auth')])
+    document.querySelector('#manage-profiles').hidden = !profilesEnabled
     let busy = false
     let confirmation = null
 

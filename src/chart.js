@@ -1,4 +1,5 @@
 import { Body, Ecliptic, EclipticGeoMoon, GeoVector, SiderealTime, SunPosition } from 'astronomy-engine'
+import { localDayBounds } from './local-day.js'
 import { Temporal } from '@js-temporal/polyfill'
 
 export const signs = ['Aries', 'Taurus', 'Gemini', 'Cancer', 'Leo', 'Virgo', 'Libra', 'Scorpio', 'Sagittarius', 'Capricorn', 'Aquarius', 'Pisces']
@@ -25,7 +26,9 @@ function ascendant(date, city, centuries) {
   const obliquity = (23.4392911 - 0.0130042 * centuries) * rad
   const latitude = city.lat * rad
   const x = Math.sin(meridian) * Math.cos(obliquity) + Math.tan(latitude) * Math.sin(obliquity)
-  return wrap(Math.atan2(Math.cos(meridian), -x) / rad)
+  // Select the eastern intersection: the other intersection is setting.
+  const east = Math.cos(obliquity) + Math.tan(latitude) * Math.sin(obliquity) * Math.sin(meridian)
+  return wrap(Math.atan2(Math.cos(meridian), -x) / rad + (east < 0 ? 180 : 0))
 }
 
 function placement(name, tropical, correction, risingSign) {
@@ -48,7 +51,24 @@ export function siderealMoon(instant) {
 }
 
 export function calculateChart({ date, time, city }) {
-  const instant = birthInstant(date, time || '12:00', city.timezone)
+  let instant
+  let possibilities = null
+  if (time) {
+    instant = birthInstant(date, time, city.timezone)
+  } else {
+    const { day, start, end } = localDayBounds(date, city.timezone)
+    const noon = day.toPlainDateTime('12:00').toZonedDateTime(city.timezone)
+    instant = new Date(noon.epochMilliseconds)
+    if (instant >= end) instant = new Date((start.getTime() + end.getTime()) / 2)
+    const first = siderealMoon(start)
+    const last = siderealMoon(new Date(end.getTime() - 1))
+    const quarterAt = angle => Math.floor(angle / (360 / 108))
+    possibilities = []
+    for (let q = quarterAt(first); q <= quarterAt(last < first ? last + 360 : last); q++) {
+      const part = q % 108
+      possibilities.push({ sign: Math.floor(part / 9), star: stars[Math.floor(part / 4)], pada: part % 4 + 1 })
+    }
+  }
   const centuries = julianCenturies(instant)
   const correction = lahiriOffset(centuries)
   const rising = time ? placement('Ascendant', ascendant(instant, city, centuries), correction, null) : null
@@ -64,7 +84,7 @@ export function calculateChart({ date, time, city }) {
   const planets = bodies.map(([name, longitude]) => placement(name, longitude, correction, rising?.sign ?? null))
   const moon = planets[1]
   const quarter = Math.floor(moon.longitude / (360 / 108))
-  return { rising, moon, nakshatra: stars[Math.floor(quarter / 4)], pada: quarter % 4 + 1, planets }
+  return { instant, possibilities, rising, moon, nakshatra: stars[Math.floor(quarter / 4)], pada: quarter % 4 + 1, planets }
 }
 
 export function degreesInSign(longitude) {

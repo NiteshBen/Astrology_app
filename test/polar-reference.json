@@ -1,0 +1,182 @@
+[
+  {
+    "date": "2024-06-21",
+    "time": "00:00",
+    "city": {
+      "lat": 69.63507623,
+      "lng": 18.99202525,
+      "timezone": "Europe/Oslo"
+    },
+    "longitude": 24.757833
+  },
+  {
+    "date": "2024-06-21",
+    "time": "03:00",
+    "city": {
+      "lat": 69.63507623,
+      "lng": 18.99202525,
+      "timezone": "Europe/Oslo"
+    },
+    "longitude": 94.858036
+  },
+  {
+    "date": "2024-06-21",
+    "time": "06:00",
+    "city": {
+      "lat": 69.63507623,
+      "lng": 18.99202525,
+      "timezone": "Europe/Oslo"
+    },
+    "longitude": 108.1419
+  },
+  {
+    "date": "2024-06-21",
+    "time": "09:00",
+    "city": {
+      "lat": 69.63507623,
+      "lng": 18.99202525,
+      "timezone": "Europe/Oslo"
+    },
+    "longitude": 128.166624
+  },
+  {
+    "date": "2024-06-21",
+    "time": "12:00",
+    "city": {
+      "lat": 69.63507623,
+      "lng": 18.99202525,
+      "timezone": "Europe/Oslo"
+    },
+    "longitude": 150.318911
+  },
+  {
+    "date": "2024-06-21",
+    "time": "15:00",
+    "city": {
+      "lat": 69.63507623,
+      "lng": 18.99202525,
+      "timezone": "Europe/Oslo"
+    },
+    "longitude": 172.877277
+  },
+  {
+    "date": "2024-06-21",
+    "time": "18:00",
+    "city": {
+      "lat": 69.63507623,
+      "lng": 18.99202525,
+      "timezone": "Europe/Oslo"
+    },
+    "longitude": 194.167868
+  },
+  {
+    "date": "2024-06-21",
+    "time": "21:00",
+    "city": {
+      "lat": 69.63507623,
+      "lng": 18.99202525,
+      "timezone": "Europe/Oslo"
+    },
+    "longitude": 211.979111
+  },
+  {
+    "date": "2024-06-21",
+    "time": "23:00",
+    "city": {
+      "lat": 69.63507623,
+      "lng": 18.99202525,
+      "timezone": "Europe/Oslo"
+    },
+    "longitude": 36.306823
+  },
+  {
+    "date": "2024-06-21",
+    "time": "00:00",
+    "city": {
+      "lat": -77.85,
+      "lng": 166.67,
+      "timezone": "Antarctica/McMurdo"
+    },
+    "longitude": 330.702149
+  },
+  {
+    "date": "2024-06-21",
+    "time": "03:00",
+    "city": {
+      "lat": -77.85,
+      "lng": 166.67,
+      "timezone": "Antarctica/McMurdo"
+    },
+    "longitude": 346.860174
+  },
+  {
+    "date": "2024-06-21",
+    "time": "06:00",
+    "city": {
+      "lat": -77.85,
+      "lng": 166.67,
+      "timezone": "Antarctica/McMurdo"
+    },
+    "longitude": 0.949797
+  },
+  {
+    "date": "2024-06-21",
+    "time": "09:00",
+    "city": {
+      "lat": -77.85,
+      "lng": 166.67,
+      "timezone": "Antarctica/McMurdo"
+    },
+    "longitude": 187.738212
+  },
+  {
+    "date": "2024-06-21",
+    "time": "12:00",
+    "city": {
+      "lat": -77.85,
+      "lng": 166.67,
+      "timezone": "Antarctica/McMurdo"
+    },
+    "longitude": 169.666269
+  },
+  {
+    "date": "2024-06-21",
+    "time": "15:00",
+    "city": {
+      "lat": -77.85,
+      "lng": 166.67,
+      "timezone": "Antarctica/McMurdo"
+    },
+    "longitude": 129.685322
+  },
+  {
+    "date": "2024-06-21",
+    "time": "18:00",
+    "city": {
+      "lat": -77.85,
+      "lng": 166.67,
+      "timezone": "Antarctica/McMurdo"
+    },
+    "longitude": 305.049117
+  },
+  {
+    "date": "2024-06-21",
+    "time": "21:00",
+    "city": {
+      "lat": -77.85,
+      "lng": 166.67,
+      "timezone": "Antarctica/McMurdo"
+    },
+    "longitude": 315.74626
+  },
+  {
+    "date": "2024-06-21",
+    "time": "23:00",
+    "city": {
+      "lat": -77.85,
+      "lng": 166.67,
+      "timezone": "Antarctica/McMurdo"
+    },
+    "longitude": 325.715749
+  }
+]

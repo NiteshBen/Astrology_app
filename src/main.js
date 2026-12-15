@@ -1,6 +1,6 @@
 import { locale, setupLanguage, t } from './language.js'
 import { setupCityPicker } from './city-picker.js'
-import { demoActive } from './demo.js'
+import { demoActive, profilesEnabled } from './demo.js'
 import { defaultCity, localDate } from './panchang.js'
 import { weeklyReading } from './weekly.js'
 import './style.css'
@@ -26,6 +26,7 @@ setMaxDate()
 
 let errorMessage = ''
 let currentChart
+let translateProfiles
 
 function showError(message = '') {
   errorMessage = message
@@ -74,9 +75,10 @@ function renderWeekly() {
     const range = dates.formatRange(new Date(start), new Date(end))
     weeklyOutput.innerHTML = `<h3>${range}</h3><p id="weekly-basis"></p>
       <p>${t('These traditional reflections use Monday’s noon positions in the birthplace time zone.')}</p>
-      <div class="guide-grid">${themes.map(({ name, sign, house, prompt }) => `<article>
+      <div class="guide-grid">${themes.map(({ name, sign, house, previousHouse, previousSign, prompt }) => `<article>
         <h3>${t(name === 'Sun' ? 'Personal priorities' : 'Communication')}</h3><p>${t(prompt)}</p>
         <small>${t(name)} · ${t(signs[sign])} · ${t('House')} ${house.toLocaleString(locale())}</small>
+        <p>${previousHouse === house ? t('Same placement as last week.') : `${t('Changed since last week')} · ${t(signs[previousSign])} (${previousHouse.toLocaleString(locale())}) → ${t(signs[sign])} (${house.toLocaleString(locale())})`}</p>
       </article>`).join('')}</div>`
     weeklyOutput.querySelector('#weekly-basis').textContent = `${t('Birth ascendant')} · ${t(signs[currentChart.rising.sign])} · ${city.timezone}`
   } catch {
@@ -94,14 +96,18 @@ function renderChart(chart, reveal = false) {
       <div><p class="eyebrow"><span></span> ${t('YOUR JANAM KUNDLI')}</p><h2 id="result-title" tabindex="-1">${t('Your birth chart')}</h2><p id="birth-summary"></p><a class="text-link" href="#weekly">${t('Your weekly reading')}</a></div>
       <a class="text-link" href="#birth-date">${t('Edit birth details ↑')}</a>
     </div>
-    ${rising ? '' : `<p class="notice">${t('Birth time is unknown. This chart uses local noon. Your Moon sign, nakshatra and pada may change across the day. The ascendant and houses are omitted.')}</p>`}
+    ${rising ? '' : `<div class="notice"><p>${t('Birth time is unknown. Planetary placements are estimated at')} ${new Intl.DateTimeFormat(locale(), { timeZone: cityPicker.selected.timezone, hour: '2-digit', minute: '2-digit' }).format(chart.instant)}. ${t('Ascendant and houses are omitted.')}</p>
+      <p>${t('Possible Moon placements across this local date')}</p>
+      <ul>${chart.possibilities.map(p => `<li>${t(signs[p.sign])} · ${t(p.star)} · ${t('Pada')} ${number.format(p.pada)}</li>`).join('')}</ul></div>`}
     <div class="summaries">
       <article><span aria-hidden="true">${rising ? glyphs[rising.sign] : '–'}</span><h3>${t('Ascendant')}</h3><p>${rising ? t(signs[rising.sign]) : t('Birth time required')}</p></article>
-      <article><span aria-hidden="true">☾</span><h3>${t('Moon sign')}</h3><p>${t(signs[moon.sign])}</p></article>
-      <article><span aria-hidden="true">✧</span><h3>${t('Nakshatra')}</h3><p>${t(nakshatra)} <small>· ${t('Pada')} ${number.format(pada)}</small></p></article>
+      <article><span aria-hidden="true">☾</span><h3>${t('Moon sign')}</h3><p>${chart.possibilities ? [...new Set(chart.possibilities.map(p => t(signs[p.sign])))].join(' / ') : t(signs[moon.sign])}</p></article>
+      <article><span aria-hidden="true">✧</span><h3>${t('Nakshatra')}</h3><p>${chart.possibilities ? [...new Set(chart.possibilities.map(p => t(p.star)))].join(' / ') : `${t(nakshatra)} · ${t('Pada')} ${number.format(pada)}`}</p></article>
     </div>
+    <div class="chart-actions"><button type="button" id="print-chart">${t('Print Kundli')}</button>
+    <button type="button" id="enlarge-chart" aria-pressed="false">${t('Enlarge chart')}</button></div>
     <div class="result-detail">
-      <div class="detail-card"><h3>${t('Rashi chart')}</h3><p>${t('South Indian layout')}</p><div class="chart-grid" aria-hidden="true">${chartGrid(chart)}<div class="chart-center"><b>✺</b><span>D1</span></div></div></div>
+      <div class="detail-card"><h3>${t('Rashi chart')}</h3><p>${t('South Indian layout')}</p><div class="chart-scroll"><div class="chart-grid" aria-hidden="true">${chartGrid(chart)}<div class="chart-center"><b>✺</b><span>D1</span></div></div></div></div>
       <div class="detail-card"><h3>${t('Planetary placements')}</h3>
         <table><thead><tr><th scope="col">${t('Graha')}</th><th scope="col">${t('Sign')}</th><th scope="col">${t('Degree')}</th>${rising ? `<th scope="col">${t('House')}</th>` : ''}</tr></thead>
         <tbody>${planets.map((planet) => `<tr><th scope="row">${grahaLabel(planet.name)}</th><td>${t(signs[planet.sign])}</td><td>${degreesInSign(planet.longitude)}</td>${rising ? `<td>${number.format(planet.house)}</td>` : ''}</tr>`).join('')}</tbody></table>
@@ -110,6 +116,14 @@ function renderChart(chart, reveal = false) {
   result.querySelector('#birth-summary').textContent = [
     formatter.format(new Date(date.value)), unknown.checked ? t('Time unknown') : time.value, t(cityPicker.selected.city), cityPicker.selected.timezone,
   ].join(' · ')
+  result.querySelector('#print-chart').onclick = () => window.print()
+  const enlarge = result.querySelector('#enlarge-chart')
+  enlarge.onclick = () => {
+    const expanded = result.querySelector('.chart-scroll').classList.toggle('expanded')
+    enlarge.setAttribute('aria-pressed', String(expanded))
+    enlarge.textContent = t(expanded ? 'Standard chart size' : 'Enlarge chart')
+    if (expanded) result.querySelector('.chart-scroll').scrollIntoView({block: 'nearest'})
+  }
   result.hidden = false
   renderWeekly()
   if (!reveal) return
@@ -152,11 +166,12 @@ form.addEventListener('submit', (event) => {
     renderChart(currentChart, true)
   } catch (failure) {
     const message = failure.message
-    showError(message?.startsWith('That local time') ? message : 'The chart could not be calculated. Check your birth details and try again.')
+    showError(message?.startsWith('That local') ? message : 'The chart could not be calculated. Check your birth details and try again.')
   }
 })
 
 setupLanguage(() => {
+  translateProfiles?.()
   cityPicker.translate()
   showError(errorMessage)
   if (currentChart) renderChart(currentChart)
@@ -169,4 +184,31 @@ if (new URLSearchParams(location.search).get('profile') === 'demo' && demoActive
   time.value = '09:00'
   cityPicker.select(defaultCity)
   form.requestSubmit()
+}
+
+if (profilesEnabled) {
+  import('./profiles.js').then(({ setupProfiles }) => {
+    translateProfiles = setupProfiles({
+      getBirth() {
+        if (!currentChart) return null
+        const { city, country, province, lat, lng, timezone } = cityPicker.selected
+        return { date: date.value, time: unknown.checked ? null : time.value, city: { city, country, province: province || '', lat, lng, timezone } }
+      },
+      openBirth(birth) {
+        form.dispatchEvent(new Event('input'))
+        date.value = birth.date
+        time.value = birth.time || ''
+        unknown.checked = birth.time === null
+        unknown.dispatchEvent(new Event('change'))
+        cityPicker.select(birth.city)
+        weekChoice.value = '0'
+        form.requestSubmit()
+      },
+      clearBirth() {
+        form.reset()
+        unknown.dispatchEvent(new Event('change'))
+        cityInput.dispatchEvent(new Event('input', { bubbles: true }))
+      },
+    })
+  }).catch(() => showError('Saved profiles are unavailable.'))
 }

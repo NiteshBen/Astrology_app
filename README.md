@@ -6,7 +6,7 @@ The English brand is **Grahmitr** and the Hindi brand is **ग्रह मि�
 
 ## Phase 5 weekly readings
 
-Generate a timed Kundli or open the fictional profile from Account, then choose **Your weekly reading**. Previous, current and next weeks run Monday through Sunday in the birthplace time zone. The reading uses the Sun and Mercury at Monday local noon, applies the Kundli’s Lahiri convention, and counts whole-sign houses from the birth ascendant. Each reflection shows its planet, sign and house. Birth time is required for these houses. All calculations and interpretations run in the browser in English and Hindi.
+Generate a timed Kundli or open the fictional profile from Account, then choose **Your weekly reading**. Previous, current and next weeks run Monday through Sunday in the birthplace time zone. The reading uses the Sun and Mercury at Monday local noon, applies the Kundli’s Lahiri convention, and counts whole-sign houses from the birth ascendant. Each reflection shows its planet, sign and house and compares it with the preceding Monday. Birth time is required for these houses. All calculations and interpretations run in the browser in English and Hindi.
 
 ## Development
 
@@ -35,14 +35,14 @@ The **Website regression tests** workflow checks both local build modes on pushe
 
 ## Language
 
-Both pages offer an English/Hindi toggle. The browser stores only the language preference. The bundled location catalogue retains its original spelling for places without Hindi aliases. Native date and time pickers may follow the device language.
+Both pages offer an English/Hindi toggle. The guest calculators remember the language preference. The bundled location catalogue retains its original spelling for places without Hindi aliases. Native date and time pickers may follow the device language.
 
 ## Calculation conventions
 
 - Astronomy Engine calculates geocentric planetary and lunar positions. A mean Lahiri offset, approximated by a precession polynomial, converts the longitudes to the sidereal zodiac.
 - The chart uses mean lunar nodes and whole-sign houses. The Moon's longitude determines its nakshatra and pada. The ascendant uses local sidereal time and the selected city's latitude and longitude.
 - The bundled city-timezones catalogue supplies city centres and IANA time-zone IDs. The browser's time-zone data converts historical local times. A repeated or skipped clock time requires correction or the unknown-time option.
-- The form accepts dates from 1900 through today within the engine's supported range of 1900–2100. Unknown time uses local noon and hides the ascendant and houses. The Moon's sign, nakshatra, and pada may differ at the actual birth time.
+- The form accepts dates from 1900 through today within the engine's supported range of 1900–2100. Unknown time uses a valid daytime estimate and enumerates lunar sign, nakshatra and pada combinations across the actual local day. The ascendant and houses require a birth time.
 - Chart values near boundaries may differ from tools that use another city centre, ephemeris, ayanamsha, node model, or time-zone database.
 
 ## Panchang conventions
@@ -72,7 +72,7 @@ With all four Firebase web config values unset, **Account → Try demo account**
 
 ## Email and mobile sign-in
 
-The Account page uses Firebase Authentication for email/password accounts and mobile sign-in with a one-time SMS code, restore the browser session and sign out. Kundli, Panchang and Matching are available to guests. This step adds authentication only. The site does not save birth profiles to Firebase.
+The Account page uses Firebase Authentication for email/password accounts and mobile sign-in with a one-time SMS code, restore the browser session and sign out. Kundli, Panchang and Matching are available to guests. When private profiles are enabled, signed-in visitors can explicitly save, reopen, update or delete their birth records. Guest calculations run locally.
 
 1. In the Firebase console, create or select a project, use **Grahmitr** as the project display name, register a **Web app** named **Grahmitr Web**, and enable **Email/Password**. Enable **Phone** when ready for SMS under **Authentication → Sign-in method**. For real SMS delivery, Firebase requires the Blaze billing plan and an SMS region policy allowing the intended destinations. Email/password can run on Spark. Use the local emulator for phone testing without charges.
 2. Under **Authentication → Settings → Authorized domains**, add `niteshben.github.io` for GitHub Pages and `localhost` if using the real provider in development.
@@ -83,6 +83,12 @@ The Account page uses Firebase Authentication for email/password accounts and mo
 These four identifiers are part of Firebase’s public web configuration. Keep provider client secrets and service account credentials in the provider console or a secure server. If the configuration is partially filled in, the Account page shows an unavailable message and the public calculators remain available.
 
 Test the complete sign-in flow locally with `npm run test:auth` after installing Playwright Chromium. Playwright starts a local Firebase Auth Emulator with a demo project and uses synthetic accounts. This test covers sign-in, session restoration and sign-out without contacting the production provider.
+
+## Private saved profiles
+
+Create a default Firestore database in the same Firebase project as Authentication. Review and deploy the owner-only rules from this repository using `firebase deploy --only firestore:rules --project YOUR_PROJECT_ID`. In a shared Firebase project, merge the rules for this collection with existing rules before deploying. Then set the Pages repository variable `VITE_FIREBASE_PROFILES_ENABLED=true` and rebuild. The public demo needs none of these services. No production Firebase project is configured in this repository.
+
+Signed-in visitors can use **Account → Manage saved profiles**. Generate a chart, enter a profile name and explicitly save. To revise a record, reopen it, edit the birth details, regenerate the chart and update the opened profile. Deletes require confirmation. Records live under each owner's Firebase UID and store coordinates, time zone, date, optional birth time and calculation convention. Revision checks prevent stale overwrites.
 
 ## GitHub Pages
 

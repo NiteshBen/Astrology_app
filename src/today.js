@@ -11,6 +11,7 @@ const previous = query('#previous-day')
 const next = query('#next-day')
 const today = query('#reset-day')
 let followToday = true
+let lastToday
 
 const cityPicker = setupCityPicker({
   cityInput: query('#panchang-city'),
@@ -32,6 +33,7 @@ function formatTithi(tithi) {
 
 function render() {
   const city = cityPicker.selected
+  if (city) lastToday = localDate(city.timezone)
   const day = date.value
   previous.disabled = !city || !day || !date.validity.valid || day <= date.min
   next.disabled = !city || !day || !date.validity.valid || day >= date.max
@@ -109,5 +111,7 @@ setupLanguage(() => {
 })
 cityPicker.select(defaultCity)
 setInterval(() => {
-  if (cityPicker.selected && date.value && (followToday || date.value === localDate(cityPicker.selected.timezone))) refresh()
+  if (!cityPicker.selected || !date.value) return
+  const todayInCity = localDate(cityPicker.selected.timezone)
+  if (followToday || date.value === todayInCity || lastToday !== todayInCity) refresh()
 }, 60000)

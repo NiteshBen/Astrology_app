@@ -5,6 +5,7 @@ export const config = {
   appId: import.meta.env.VITE_FIREBASE_APP_ID,
 }
 
+export const profilesEnabled = Object.values(config).every(Boolean) && import.meta.env.VITE_FIREBASE_PROFILES_ENABLED === 'true'
 export const demoEnabled = Object.values(config).every(value => !value)
 const key = 'grahmitr-demo-active'
 export function demoActive() {

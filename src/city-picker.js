@@ -27,6 +27,10 @@ export function setupCityPicker({ cityInput, list, cityHelp, onSelect = () => {}
   }
 
   function chooseCity(city) {
+    if (!city.timezone) {
+      showHelp('Time zone unavailable for this location. Choose another city.')
+      return
+    }
     selectedCity = city
     displayCity(city)
     closeCities()
@@ -43,7 +47,7 @@ export function setupCityPicker({ cityInput, list, cityHelp, onSelect = () => {}
       const { default: cityMapping } = await loadCities[cityBucket(needle)]()
       if (cityInput.value.trim().normalize() !== query || selectedCity || document.activeElement !== cityInput) return
       matches = cityMapping
-        .filter(({ city, city_ascii }) => [city, city_ascii, t(city)].some((name) => name?.toLowerCase().startsWith(needle)))
+        .filter(({ city, city_ascii, aliases = [] }) => [city, city_ascii, ...aliases].some((name) => name?.toLowerCase().startsWith(needle)))
         .sort((a, b) => Number([b.city, t(b.city)].some((name) => name.toLowerCase() === needle)) - Number([a.city, t(a.city)].some((name) => name.toLowerCase() === needle)) || b.pop - a.pop)
         .slice(0, 8)
       list.replaceChildren()
@@ -53,6 +57,10 @@ export function setupCityPicker({ cityInput, list, cityHelp, onSelect = () => {}
         option.role = 'option'
         option.setAttribute('aria-selected', 'false')
         option.textContent = [...new Set([city.city, city.province, city.country].filter(Boolean).map(t))].join(', ')
+        if (!city.timezone) {
+          option.setAttribute('aria-disabled', 'true')
+          option.textContent += ' · ' + t('Time zone unavailable')
+        }
         option.addEventListener('mousedown', (event) => event.preventDefault())
         option.addEventListener('click', () => chooseCity(city))
         list.append(option)
