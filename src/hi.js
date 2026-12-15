@@ -1,4 +1,7 @@
 export default {
+  "Explore the zodiac": "राशि चक्र देखें",
+  "Ruler": "स्वामी",
+  "Select a planet to see its placement.": "ग्रह की स्थिति देखने के लिए उसे चुनें।",
   "Compared with": "तुलना का सप्ताह",
   "Selected week": "चुना हुआ सप्ताह",
   "Manage saved profiles": "सहेजी हुई प्रोफ़ाइल प्रबंधित करें",

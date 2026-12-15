@@ -27,6 +27,19 @@ test.beforeEach(async ({ page }) => {
   await page.clock.setFixedTime(new Date('2024-03-10T02:00:00Z'))
 })
 
+test('zodiac wheel shows each sign and preserves selection in Hindi', async ({ page }) => {
+  await page.goto('./')
+  const wheel = page.locator('.zodiac')
+  await expect(wheel.locator('button')).toHaveCount(12)
+  await expect(wheel.locator('output')).toContainText('AriesRuler · Mars')
+  await wheel.getByRole('button', { name: 'Taurus' }).click()
+  await expect(wheel.locator('output')).toContainText('TaurusRuler · Venus')
+  await page.locator('[data-language-toggle]').click()
+  await expect(wheel.locator('[aria-pressed=true]')).toHaveAccessibleName('वृषभ')
+  await expect(wheel.locator('output')).toContainText('स्वामी · शुक्र')
+  await expectPageFits(page)
+})
+
 test('Kundli validates inputs and renders a complete birth chart', async ({ page, isMobile }) => {
   const pageErrors = []
   page.on('pageerror', (error) => pageErrors.push(error.message))
@@ -120,9 +133,15 @@ test('Hindi and English preserve chart and Panchang state and persist across pag
   await page.getByRole('button', { name: 'जन्म कुंडली बनाएं', exact: true }).click()
   await expect(page.getByRole('heading', { name: 'आपकी जन्म कुंडली', exact: true })).toBeVisible()
   await expect(page.locator('tbody .graha-label')).toHaveText(hindiGrahas)
+  await page.locator('.chart-grid [data-planet="Jupiter"]').click()
+  await expect(page.locator('.selected-row')).toContainText('बृहस्पति')
+  await expect(page.locator('.chart-center')).toContainText('बृहस्पति')
+  await page.locator('tbody [data-planet="Venus"]').press('Enter')
+  await expect(page.locator('.chart-grid [data-planet="Venus"]')).toHaveAttribute('aria-pressed', 'true')
   await expectPageFits(page)
   await page.getByRole('button', { name: 'English' }).click()
   await expect(page.getByRole('heading', { name: 'Your birth chart', exact: true })).toBeVisible()
+  await expect(page.locator('.chart-center')).toContainText('Venus')
   await expect(page.getByLabel('Birth date')).toHaveValue('1990-06-15')
   await expect(page.getByLabel('Birth time', { exact: true })).toHaveValue('09:00')
   await page.getByRole('button', { name: 'हिन्दी' }).click()

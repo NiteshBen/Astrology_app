@@ -4,6 +4,7 @@ import { demoActive, profilesEnabled } from './demo.js'
 import { defaultCity, localDate } from './panchang.js'
 import { weeklyReading } from './weekly.js'
 import './style.css'
+import { renderZodiac } from './zodiac.js'
 import { calculateChart, degreesInSign, glyphs, signs } from './chart.js'
 
 const form = document.querySelector('#birth-form')
@@ -42,8 +43,10 @@ unknown.addEventListener('change', () => {
 const gridPlaces = [[1,2],[1,3],[1,4],[2,4],[3,4],[4,4],[4,3],[4,2],[4,1],[3,1],[2,1],[1,1]]
 const grahaSymbols = { Sun: '☉', Moon: '☽', Mars: '♂', Mercury: '☿', Jupiter: '♃', Venus: '♀', Saturn: '♄', Rahu: '☊', Ketu: '☋' }
 
+let selectedPlanet = 'Moon'
+
 function grahaLabel(name) {
-  return `<span class="graha-label"><span class="graha-icon" aria-hidden="true">${grahaSymbols[name]}</span>${t(name)}</span>`
+  return `<button type="button" class="graha-label" data-planet="${name}"><span class="graha-icon" aria-hidden="true">${grahaSymbols[name]}</span>${t(name)}</button>`
 }
 
 function chartGrid(chart) {
@@ -52,7 +55,7 @@ function chartGrid(chart) {
     const bodies = chart.planets.filter((planet) => planet.sign === index)
     const ascends = chart.rising?.sign === index
     return `<div class="chart-cell${ascends ? ' rising-cell' : ''}" style="grid-area:${row}/${column}">
-      <small>${t(sign)}</small>
+      <small><span aria-hidden="true">${glyphs[index]}</span> ${t(sign)}</small>
       <div class="chart-symbols">${ascends ? `<abbr title="${t('Ascendant')}">${t('Asc')}</abbr>` : ''}${bodies.map(({ name }) => grahaLabel(name)).join('')}</div>
     </div>`
   }).join('')
@@ -113,15 +116,34 @@ function renderChart(chart, reveal = false) {
     <div class="chart-actions"><button type="button" id="print-chart">${t('Print Kundli')}</button>
     <button type="button" id="enlarge-chart" aria-pressed="false">${t('Enlarge chart')}</button></div>
     <div class="result-detail">
-      <div class="detail-card"><h3>${t('Rashi chart')}</h3><p>${t('South Indian layout')}</p><div class="chart-scroll"><div class="chart-grid" aria-hidden="true">${chartGrid(chart)}<div class="chart-center"><b>✺</b><span>D1</span></div></div></div></div>
+      <div class="detail-card"><h3>${t('Rashi chart')}</h3><p>${t('South Indian layout')} · D1</p><p class="chart-hint">${t('Select a planet to see its placement.')}</p><div class="chart-scroll"><div class="chart-grid">${chartGrid(chart)}<div class="chart-center" aria-live="polite"></div></div></div></div>
       <div class="detail-card"><h3>${t('Planetary placements')}</h3>
         <table><thead><tr><th scope="col">${t('Graha')}</th><th scope="col">${t('Sign')}</th><th scope="col">${t('Degree')}</th>${rising ? `<th scope="col">${t('House')}</th>` : ''}</tr></thead>
-        <tbody>${planets.map((planet) => `<tr><th scope="row">${grahaLabel(planet.name)}</th><td>${t(signs[planet.sign])}</td><td>${degreesInSign(planet.longitude)}</td>${rising ? `<td>${number.format(planet.house)}</td>` : ''}</tr>`).join('')}</tbody></table>
+        <tbody>${planets.map((planet) => `<tr data-row="${planet.name}"><th scope="row">${grahaLabel(planet.name)}</th><td>${t(signs[planet.sign])}</td><td>${degreesInSign(planet.longitude)}</td>${rising ? `<td>${number.format(planet.house)}</td>` : ''}</tr>`).join('')}</tbody></table>
       </div>
     </div>`
   result.querySelector('#birth-summary').textContent = [
     formatter.format(new Date(date.value)), unknown.checked ? t('Time unknown') : time.value, t(cityPicker.selected.city), cityPicker.selected.timezone,
   ].join(' · ')
+  function selectPlanet(name) {
+    selectedPlanet = name
+    const planet = planets.find(item => item.name === name)
+    for (const button of result.querySelectorAll('[data-planet]')) {
+      button.setAttribute('aria-pressed', String(button.dataset.planet === name))
+    }
+    for (const row of result.querySelectorAll('[data-row]')) {
+      row.classList.toggle('selected-row', row.dataset.row === name)
+    }
+    result.querySelector('.chart-center').innerHTML = `
+      <b class="graha-icon" aria-hidden="true">${grahaSymbols[name]}</b>
+      <strong>${t(name)}</strong><span>${t(signs[planet.sign])}</span>
+      <span>${degreesInSign(planet.longitude)}</span>
+      ${rising ? `<small>${t('House')} ${number.format(planet.house)}</small>` : ''}`
+  }
+  for (const button of result.querySelectorAll('[data-planet]')) {
+    button.onclick = () => selectPlanet(button.dataset.planet)
+  }
+  selectPlanet(selectedPlanet)
   result.querySelector('#print-chart').onclick = () => window.print()
   const enlarge = result.querySelector('#enlarge-chart')
   enlarge.onclick = () => {
@@ -167,6 +189,7 @@ form.addEventListener('submit', (event) => {
     return
   }
   try {
+    selectedPlanet = 'Moon'
     currentChart = calculateChart({ date: date.value, time: unknown.checked ? null : time.value, city: cityPicker.selected })
     showError()
     renderChart(currentChart, true)
@@ -176,7 +199,9 @@ form.addEventListener('submit', (event) => {
   }
 })
 
+renderZodiac()
 setupLanguage(() => {
+  renderZodiac()
   translateProfiles?.()
   cityPicker.translate()
   showError(errorMessage)
