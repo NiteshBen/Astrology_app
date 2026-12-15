@@ -318,3 +318,21 @@ test('Panchang handles unsupported cities and manually selected yesterday at mid
   await page.locator('#panchang-city').fill('McMurdo')
   await expect(page.getByRole('option').first()).toHaveAttribute('aria-disabled','true')
 })
+
+test('crowded Kundli cells keep all eight Capricorn placements accessible', async ({ page }) => {
+  await page.goto('./')
+  await page.locator('#birth-date').fill('1962-02-05')
+  await page.locator('#birth-time').fill('09:00')
+  await chooseCity(page, 'New Delhi', 'New Delhi, Delhi, India')
+  await page.locator('#birth-form button[type=submit]').click()
+  const cell = page.locator('.chart-cell').filter({ has: page.locator('[data-planet="Sun"]') })
+  for (const sign of ['Capricorn', 'मकर']) {
+    if (sign === 'मकर') await page.locator('[data-language-toggle]').click()
+    await expect(cell).toContainText(sign)
+    await expect(cell.getByRole('button')).toHaveCount(8)
+    await cell.getByRole('button').last().click()
+    await expect(cell.locator('[aria-pressed=true]')).toHaveCount(1)
+    await expectPageFits(page)
+    expect(await cell.evaluate(node => node.scrollWidth - node.clientWidth)).toBeLessThanOrEqual(1)
+  }
+})
