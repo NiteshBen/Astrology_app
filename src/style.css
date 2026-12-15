@@ -232,3 +232,21 @@ footer{border-top:1px solid #30384a;color:var(--muted);font-size:14px}
   .chart-cell { outline: 1px solid gray; }
   .chart-scroll.expanded .chart-grid { width: 100%; max-width: 400px; }
 }
+
+.week-comparison { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 12px; }
+.week-comparison span { border-top: 1px solid var(--line); padding-top: 8px; overflow-wrap: anywhere; }
+.chart-actions button, .profile-actions button, #profile-select {
+  color: var(--gold); background: var(--panel); border: 1px solid #826d56;
+  border-radius: 8px; padding: 8px 12px; font: inherit;
+}
+.profile-actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 12px 0; }
+.profile-actions button:disabled { opacity: .55; cursor: default; }
+#profiles { margin-top: 20px; }
+#profiles label { margin-block: 12px 4px; }
+#profile-select { max-width: 100%; min-height: 44px; }
+@media print {
+  .chart-scroll.expanded .chart-cell small, .chart-scroll.expanded .chart-symbols { font-size: 10pt; }
+  #result .detail-card { padding: 8px; }
+  #result .chart-grid { margin-top: 6px; grid-template-rows: repeat(4, minmax(55px, auto)); }
+  #result th, #result td { padding-block: 3px; }
+}

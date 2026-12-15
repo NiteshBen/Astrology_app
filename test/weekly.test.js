@@ -55,3 +55,15 @@ test('each planet has a distinct bilingual reflection for every natal house', ()
   }
   assert.equal(prompts.size, 24)
 })
+
+test('weekly comparisons distinguish repeated and changed placements across months', () => {
+  const now = new Date('2026-12-02T10:00Z')
+  const natal = { rising: { sign: 3 } }
+  const reading = weeklyReading(natal, defaultCity, 0, now)
+  assert.equal(reading.previousStart, '2026-11-23')
+  assert.equal(reading.previousEnd, '2026-11-29')
+  assert.ok(reading.themes.every(theme => theme.previousHouse === theme.house))
+  const next = weeklyReading(natal, defaultCity, 1, now)
+  assert.deepEqual(next.themes.map(item => item.previousHouse), reading.themes.map(item => item.house))
+  assert.ok(next.themes.some(theme => theme.previousHouse !== theme.house))
+})

@@ -1,4 +1,6 @@
 export default {
+  "Compared with": "तुलना का सप्ताह",
+  "Selected week": "चुना हुआ सप्ताह",
   "Manage saved profiles": "सहेजी हुई प्रोफ़ाइल प्रबंधित करें",
   "Saved birth profiles": "सहेजी हुई जन्म प्रोफ़ाइल",
   "Saving stores the profile name, birth details and calculation settings in your private account. You can delete a profile here.": "सहेजने पर प्रोफ़ाइल का नाम, जन्म विवरण और गणना की सेटिंग आपके निजी खाते में रखी जाती हैं। आप यहाँ प्रोफ़ाइल मिटा सकते हैं।",

@@ -70,15 +70,21 @@ function renderWeekly() {
   weeklyOutput.replaceChildren()
   if (!currentChart.rising) return
   try {
-    const { start, end, themes } = weeklyReading(currentChart, city, Number(weekChoice.value))
+    const { start, end, themes, previousStart, previousEnd } = weeklyReading(currentChart, city, Number(weekChoice.value))
     const dates = new Intl.DateTimeFormat(locale(), { dateStyle: 'medium', timeZone: 'UTC' })
     const range = dates.formatRange(new Date(start), new Date(end))
+    const previousRange = dates.formatRange(new Date(previousStart), new Date(previousEnd))
     weeklyOutput.innerHTML = `<h3>${range}</h3><p id="weekly-basis"></p>
       <p>${t('These traditional reflections use Monday’s noon positions in the birthplace time zone.')}</p>
+      <p>${t('Compared with')} ${previousRange}</p>
       <div class="guide-grid">${themes.map(({ name, sign, house, previousHouse, previousSign, prompt }) => `<article>
         <h3>${t(name === 'Sun' ? 'Personal priorities' : 'Communication')}</h3><p>${t(prompt)}</p>
         <small>${t(name)} · ${t(signs[sign])} · ${t('House')} ${house.toLocaleString(locale())}</small>
-        <p>${previousHouse === house ? t('Same placement as last week.') : `${t('Changed since last week')} · ${t(signs[previousSign])} (${previousHouse.toLocaleString(locale())}) → ${t(signs[sign])} (${house.toLocaleString(locale())})`}</p>
+        <p>${previousHouse === house ? t('Same placement as last week.') : t('Changed since last week')}</p>
+        <div class="week-comparison">
+          <span>${t('Previous week')}<br>${t(signs[previousSign])} · ${t('House')} ${previousHouse.toLocaleString(locale())}</span>
+          <span>${t('Selected week')}<br>${t(signs[sign])} · ${t('House')} ${house.toLocaleString(locale())}</span>
+        </div>
       </article>`).join('')}</div>`
     weeklyOutput.querySelector('#weekly-basis').textContent = `${t('Birth ascendant')} · ${t(signs[currentChart.rising.sign])} · ${city.timezone}`
   } catch {
